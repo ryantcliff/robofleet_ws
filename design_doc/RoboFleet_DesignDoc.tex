@@ -1,0 +1,403 @@
+\documentclass{scrreport}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularray}
+\usepackage{enumitem}
+\usepackage{amssymb}  
+\usepackage{xurl}      
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+\title{RoboFleet Design Document 26-27}
+\author{RoboFleet 2026-2027}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\clearpage
+\tableofcontents
+\clearpage
+
+\chapter{Executive Summary}
+This project is for our client Tom Izard, whose long term goal  is to showcase a fleet of robots (FleetBots) that can  autonomously follow a hand held beacon (the RoboBeacon), avoid obstacles along the way and withstand the harsh and unpredictable weather at Burning Man. 
+
+\smallskip 
+
+The RoboFleet team of 2026-2027 inherited the FleetBot from the RoboFlock team of 2025-2026, who redesigned the original Dust Runners robot from 2024-2025. We will continue to develop with the existing FleetBot. Our goal this year is to get the main FleetBot to follow the RoboBeacon autonomously, stop about 1.5-3m short of the person holding it, and avoid obstacles while doing it. We will also modify the FleetBot enclosure as needed to hold up against harsh weather conditions.
+Right now the FleetBot is remotely controlled by a PS4 DualShock  Controller and obstacle avoidance is in its early stages. The FleetBot is able to communicate with the RoboBeacon via the HC-12 radio link for short ranges and Lora over the networking platform Meshtastic for longer ranges. The FleetBot and Beacon are also able to use their GPS positions to show up on a map but positions are not yet precise. 
+
+\smallskip
+
+To achieve this years requirements , we will be adding a BNO085 IMU so the robot knows its absolute heading, upgrading to an RPLIDAR S2 for better weather resistance, adding an e-stop, and sealing critical electronics and connections. This document covers the design of those changes, including schematics, the enclosure, bill of materials, and the test plan. The code is on GitHub at \url{github.com/ryantcliff/robofleet_ws}, and setup instructions are on the RoboFleet Read the Docs site at \url{robofleet.readthedocs.io}.
+\clearpage
+
+\chapter{Information}
+
+\section{RoboFleet Team Information}
+\begin{table}[ht]
+    \centering
+    \begin{tblr}{
+        colspec = {l c r}, 
+        hlines,            
+        vlines,           
+        row{1} = {c,font=\bfseries}, 
+    }
+        \centering Member & Affiliation & Contact \\
+        Ryan Antcliff & CSE, University at Buffalo & ryanantc@buffalo.edu \\
+        John Welgoss & CSE, University at Buffalo & johnwelg@buffalo.edu \\
+        Daniel Colosa & CSE, University at Buffalo & dpcolosa@buffalo.edu  \\
+        Nhat Dinh & CSE, University at Buffalo & ntdinh@buffalo.edu \\
+        Gaius-Richard Chider Obimba & CSE, University at Buffalo & gaiusric@buffalo.edu \\
+        Jesse Maldonado Ramos & CSE, University at Buffalo & jessemal@buffalo.edu \\
+    \end{tblr}
+    
+\end{table}
+
+\section{Client Information}
+\begin{table}[ht]
+
+    \begin{tblr}{
+        colspec = {l c r}, 
+        hlines,            
+        vlines,           
+        row{1} = {c,font=\bfseries}, 
+    }
+        Client & Affiliation & Contact \\
+        Tom Izard & EE, University at Buffalo &tizard2@yahoo.com 
+    \end{tblr}
+    
+\end{table}
+
+\clearpage
+\chapter{Design Schematic}
+\clearpage
+\chapter{Build Schematic}
+\clearpage
+\chapter{Enclosure}
+\clearpage
+\chapter{Materials}
+\clearpage
+\chapter{Build Instructions}
+\clearpage
+\chapter{Code Guidelines}
+\clearpage
+\chapter{Standards/Code Adherance}
+
+This chapter lists only the standards the FleetBot is confirmed to follow.
+Numbers in brackets refer
+to the References chapter. (Standards we have not confirmed yet are left out - Jesse.)
+
+\begin{longtblr}[caption = {Confirmed standards}]{
+    colspec = {Q[2.9cm] Q[2.9cm] X Q[1.3cm]},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    row{1} = {font=\small\bfseries},
+    rowhead = 1,
+}
+Standard & What it covers & How the FleetBot follows it & Source \\
+NMEA 0183 & Text format that GPS receivers output &
+  Both GPS receivers (robot and RoboBeacon) are configured to output GGA
+  sentences at 5\,Hz and 9600\,baud & [3] \\
+REP 105 & ROS coordinate frames for mobile robots &
+  The launch files follow the map $\rightarrow$ odom $\rightarrow$ base\_link
+  frame tree. The local EKF publishes odom $\rightarrow$ base\_link, and
+  SLAM Toolbox (mapping mode) or the GPS/global EKF (follow mode) publishes
+  map $\rightarrow$ odom. This is implemented in software; the GPS setup
+  has not been verified outdoors yet & [1], [4] \\
+Burning Man speed limit & Maximum driving speed in Black Rock City (5\,mph) &
+  Nav2's target speed and its velocity smoother limit are both set to
+  1.2\,m/s (about 2.7\,mph). This is a configured limit, not a measured
+  speed & [2], [3], [4] \\
+\end{longtblr}
+
+\clearpage
+\chapter{Test Plan}
+
+Each requirement (R-1 to R-8) gets one test, T-1 to T-8. Our docs set the
+order for testing: simulation first, then a bench test with the wheels
+raised, then outdoor sensor checks, then a low-speed open-field run.
+Powered motor tests wait until the electrical risk review and a working
+stop procedure have been addressed. The detailed field procedures for each
+test have not been decided yet.
+
+\section{Before Any Powered Test}
+\begin{itemize}[leftmargin=2em]
+  \item The open items in the
+    \href{https://robofleet.readthedocs.io/en/latest/project/electrical_review.html}{electrical review}
+    are addressed: motor-battery voltage margin and a physical way to cut
+    motor power.
+  \item Bench tests are done with the wheels raised (constraint C-8).
+  \item Tests are run with a spotter and safe access to a physical power
+    disconnect.
+  \item GPS tests are run outdoors with a clear view of the sky
+    (constraint C-6).
+\end{itemize}
+
+\section{Summary}
+
+\begin{longtblr}[caption = {Test plan summary}]{
+    colspec = {Q[3.2cm] Q[1.1cm] Q[2.8cm] X},
+    hlines,
+    vlines,
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+    cells = {font=\small},
+}
+Test & Req. & Where & Expected \\
+T-1 Beacon position reception & R-1 & Outdoors &
+  Valid beacon fixes are received and turned into navigation goals \\
+T-2 Following and stand-off & R-2 & Simulation, then open field &
+  The robot follows a moving beacon and settles near 1.5--3.0\,m short of
+  it without intentional contact \\
+T-3 Beacon-loss stop & R-3 & Simulation, then open field &
+  When beacon updates stop, the follow goal is cancelled and commanded
+  motion stops \\
+T-4 Obstacle avoidance & R-4 & Simulation, then controlled test &
+  An obstacle in the planned path shows up in the navigation stack and the
+  robot does not intentionally drive through it \\
+T-5 Absolute heading & R-5 & Bench, then outdoors &
+  The BNO085 is detected, publishes \texttt{/imu/data}, and gives a
+  consistent heading when pointed in known directions \\
+T-6 Weather protection & R-6 & Controlled test &
+  Protected parts and connections are not compromised by light rain,
+  splashes and wind-blown dust, and the robot still works afterward \\
+T-7 Operator stop & R-7 & Bench, wheels raised &
+  The e-stop and arming path is shown to work before autonomous field
+  testing, and losing a valid motion command gives zero commanded velocity \\
+T-8 Documentation and handoff & R-8 & GitHub and Read the Docs &
+  Both have updated launch and configuration instructions, hardware notes,
+  test procedures and known limitations \\
+\end{longtblr}
+
+\section{T-1 Beacon Position Reception (R-1)}
+Our RoboBeacon Outdoor Test checklist covers the first steps:
+\begin{enumerate}
+  \item With the robot parked outdoors, start the beacon receiver:\\
+    \cmd{ros2 launch beacon\_pkg beacon\_receiver.launch.py}
+  \item Turn on the RoboBeacon and wait up to 5\,min for a GPS fix.
+  \item Check the fix with \cmd{ros2 topic echo /gps/beacon/fix -{}-once}.
+    The status should be 0 or higher, and latitude and longitude should
+    not be 0.0.
+  \item Check the fix rate with \cmd{ros2 topic hz /gps/beacon/fix}.
+\end{enumerate}
+To meet R-1, each valid fix must also become a navigation goal through
+\cmd{beacon\_goalpose}. The code ignores no-fix messages, but this has not
+been tested with a real no-fix stream yet.
+
+\section{T-2 Following and Stand-off (R-2)}
+\begin{enumerate}
+  \item In simulation, run:\\
+    \cmd{python src/bring\_up/scripts/follow\_smoke\_test.py -{}-beacon-speed 1.2}\\
+    It checks that the robot follows a walking beacon and stops near the
+    3\,m stand-off.
+  \item After sensor calibration, software checks and the power review,
+    run a low-speed open-field demo with:\\
+    \cmd{ros2 launch bring\_up bringup.launch.py follow:=true slam:=false}\\
+    Keep the walker well ahead of the robot, keep operator control, and
+    log the actual stand-off distance.
+\end{enumerate}
+
+The software currently targets a 3\,m stand-off, the top of the required
+band. In our November outdoor test, 95\% of the beacon's fixes while standing
+still fell within 1.2--4.6\,m of their average. Our Burning Man notes point
+out that a standalone beacon fix may be no more accurate than the stand-off
+distance.
+
+\section{T-3 Beacon-loss Stop (R-3)}
+\begin{enumerate}
+  \item In simulation, \cmd{follow\_smoke\_test.py} includes a case where
+    the beacon's fixes stop and the robot must halt within a few seconds.
+  \item In the field, stopping the RoboBeacon's updates during a follow run
+    should cancel the follow goal and stop commanded motion.
+\end{enumerate}
+\cmd{mission\_manager} treats beacon data as stale after about 3\,s.
+
+\section{T-4 Obstacle Avoidance (R-4)}
+\begin{enumerate}
+  \item In simulation, \cmd{nav2\_smoke\_test.py} checks that Nav2 starts
+    and returns a path. It does not test collisions.
+  \item In a controlled test, an obstacle placed in the robot's planned
+    path should show up in the navigation stack, and the robot should not
+    intentionally drive through it.
+\end{enumerate}
+The ultrasonic backup (\cmd{ultrasonic\_estop}) also blocks forward motion
+when the front sonar reads under 0.5\,m. It does not block while the PS4
+controller is driving.
+
+\section{T-5 Absolute Heading (R-5)}
+\begin{enumerate}
+  \item Run the unit test \cmd{test\_bno085\_imu.py}.
+  \item Confirm the BNO085 is detected and \cmd{/imu/data} publishes.
+  \item Before GPS follow mode, check the mounted IMU axes, ENU yaw,
+    magnetic declination and \cmd{yaw\_offset}.
+  \item Point the robot in known directions and confirm the heading is
+    consistent.
+\end{enumerate}
+
+\section{T-6 Weather Protection (R-6)}
+Our Weatherproofing page lists what the controlled test needs to show:
+\begin{itemize}
+  \item Light rain and splashes: the protected parts and exposed
+    connections are fine and the robot still works.
+  \item Alkaline dust: critical openings and connectors are shielded from
+    wind-blown dust.
+  \item LiDAR: the IP-rated scanner publishes usable \cmd{/scan} data.
+  \item Heat: the weather protection does not push the compute or motor
+    electronics to unsafe temperatures.
+  \item Serviceability: routine maintenance can be done without damaging
+    the seals.
+\end{itemize}
+This is not an IP rating test (constraint C-7). Tom also told us the robot
+is not expected to move in rain or strong wind.
+
+\section{T-7 Operator Stop (R-7)}
+\begin{enumerate}
+  \item Run the unit tests \cmd{test\_e\_stop.py} and
+    \cmd{test\_diff\_drive\_controller.py}. The second uses a fake ODrive
+    and cannot move the real motors.
+  \item With the wheels raised, document the PS4 Cross and Options
+    behavior, the lost-controller watchdog, stale command handling and
+    braking.
+\end{enumerate}
+In the current code, Cross stops and Options arms. Losing controller
+messages for about 0.5\,s commands a software stop, and the drive controller
+commands zero after about 0.5\,s without a valid motion command. There is no
+verified physical motor-power e-stop yet. The software stop can leave the
+wheels coasting, and the inherited design relies on disconnecting the motor
+battery to remove motor power.
+
+\section{T-8 Documentation and Handoff (R-8)}
+At final delivery, GitHub and Read the Docs must contain updated launch and
+configuration instructions, hardware notes, test procedures and known
+limitations.
+
+\clearpage
+\chapter{Debug/Troubleshooting suggestions}
+\clearpage
+\chapter{Datasheets}
+
+This list follows the hardware we found in the October 28, 2026 inventory,
+plus the two parts we plan to add (BNO085 and RPLIDAR S2). Where no
+manufacturer datasheet exists, the closest official document is linked.
+
+
+\begin{longtblr}[caption = {Component datasheets}]{
+    colspec = {Q[3.6cm] Q[0.8cm] Q[3.6cm] X},
+    hlines,
+    vlines,
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+    cells = {font=\small},
+}
+Part & Qty & Role on the FleetBot & Datasheet \\
+NVIDIA Jetson Orin Nano Developer Kit & 1 &
+  Main computer running ROS 2 and Nav2 &
+  \href{https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/}{Developer kit user guide} \\
+SparkFun GPS-RTK2, u-blox ZED-F9P-02B & 1 &
+  Robot GPS &
+  \href{https://cdn.sparkfun.com/assets/f/8/d/6/d/ZED-F9P-02B_DataSheet_UBX-21023276.pdf}{ZED-F9P-02B data sheet} \\
+u-blox ANN-MB2-00 antenna & 1 &
+  Robot GPS antenna &
+  \href{https://incremental-content.u-blox.com/sites/default/files/documents/ANN-MB2_DataSheet_UBXDOC-963802114-12775.pdf}{ANN-MB2 data sheet} \\
+SparkFun u-blox NEO-M8P-2 & 1 &
+  RoboBeacon GPS &
+  \href{https://content.u-blox.com/sites/default/files/NEO-M8P_DataSheet_UBX-15016656.pdf}{NEO-M8P data sheet} \\
+u-blox ANN-MB-00 antenna & 1 &
+  RoboBeacon GPS antenna &
+  \href{https://www.mouser.com/datasheet/2/813/ANN-MB_DataSheet__UBX-18049862_-1532371.pdf}{ANN-MB series data sheet}
+  (older 2018 ``Advance Information'' revision hosted by Mouser; check
+  u-blox for the current production revision) \\
+HC-12 433\,MHz radio & 2 &
+  Beacon-to-robot short-range link &
+  \href{https://rigpix.com/rfboards/huicheng_hc12_manual_v2.4.pdf}{HC-12 user manual v2.4}
+  (unofficial copy hosted on rigpix.com; the only maker listed is
+  hc01.com) \\
+LILYGO T-Beam AXP2101 V1.2 & 3 &
+  Meshtastic LoRa radios (ROBT, HOME, TOM) &
+  \href{https://github.com/Xinyuan-LilyGO/LilyGO-T-Beam}{LilyGO hardware repo}
+  (opens LilyGO's LoRa-Series repo, which has V1.2 AXP2101 examples and a
+  schematic folder; no single V1.2 datasheet confirmed) \\
+Adafruit BNO085 IMU (planned) & 1 &
+  Absolute heading for GPS localization &
+  \href{https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/downloads}{Adafruit BNO085 downloads (BNO08x datasheet)} \\
+SLAMTEC RPLIDAR S2 (planned) & 1 &
+  IP-rated LiDAR to replace the A1M8 &
+  \href{https://bucket-download.slamtec.com/4a5f962943b5140f97ae3b7fab7ed9bdf2adee11/SLAMTEC_rplidar_datasheet_S2_v2.0_en.pdf}{RPLIDAR S2 datasheet v2.0}
+  (IP65 is not stated in this datasheet; it is stated on
+  \href{https://www.slamtec.com/en/S2}{Slamtec's S2 product page}) \\
+SLAMTEC RPLIDAR A1M8 & 1 &
+  Current LiDAR &
+  \href{https://cdn.ozdisan.com/ETicaret_Dosya/650330_173222.pdf}{RPLIDAR A1M8 datasheet rev.\ 3.0}
+  (copy hosted by a distributor, Ozdisan; some values in it are marked
+  TBD) \\
+Arduino Nano (ATmega328P) & 1 &
+  Reads the ultrasonic sensors &
+  \href{https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf}{Arduino Nano user manual (A000005)} \\
+HC-SR04 ultrasonic sensor & 3 &
+  Short-range backup obstacle detection &
+  \href{https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf}{HC-SR04 datasheet (Elecfreaks)}
+  (our inventory says the sensor-board model is not confirmed, so this may
+  not match our exact boards) \\
+ODESC V4.2 motor controller & 4 &
+  Drives one motor each. Reports hardware 3.6.24 and firmware 0.5.6 &
+  \href{https://docs.odriverobotics.com/v/0.5.4/specifications.html}{ODrive v3.6 specifications}
+  (not an ODESC document; no ODESC manufacturer datasheet found. The ODrive
+  v3.6 24\,V version is specified for 12--24\,V input, and our motor pack
+  reaches 29.4\,V. See the Motor power review) \\
+STEPPERONLINE M82B200-24P-30S/G82-30S1 & 4 &
+  24\,V, 200\,W geared BLDC drive motors &
+  \href{https://www.stepperonline.co.uk/24v-200w-100rpm-geared-brushless-dc-motor-15-00nm-2124-17oz-in-30-1-planetary-gearbox-m82b200-24p-30s-g82-30s1.html}{Manufacturer product page}
+  (the full datasheet PDF is linked from this page) \\
+LM2596 buck converter board & 1 &
+  Steps the Jetson battery down to the Jetson's input &
+  \href{https://www.ti.com/lit/ds/symlink/lm2596.pdf}{TI LM2596 datasheet, rev.\ G}
+  (covers the LM2596 chip, not our unbranded board; the board's output
+  under load has not been measured) \\
+HOT PAXX 7S4P Li-ion pack & 1 &
+  Motor battery, 25.2\,V nominal, 20\,Ah &
+  No datasheet found; specs are from the label \\
+Zeee 3S 6000\,mAh LiPo & 1 &
+  Jetson battery &
+  No datasheet found; specs are from the label (not tested under load) \\
+\end{longtblr}
+
+\clearpage
+
+
+\chapter{References}
+
+\begin{longtblr}[caption = {References}]{
+    colspec = {Q[0.8cm] X Q[5cm]},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    row{1} = {font=\small\bfseries},
+    rowhead = 1,
+}
+\# & Reference  \\
+{[1]} & \href{https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0105.rst}{REP 105:
+  Coordinate Frames for Mobile Platforms}, ROS Enhancement Proposals \\
+{[2]} & \href{https://burningman.org/black-rock-city/bring-your-mutant-vehicle/vehicle-rules-and-protocols/}{Vehicle
+  Rules and Protocols}, Burning Man Project \\
+{[3]} & RoboFleet team,
+  \href{https://github.com/ryantcliff/robofleet_ws}{robofleet\_ws GitHub repository},
+  2026--2027. Files used: \nolinkurl{src/bring_up/config/robot_gps.yaml},
+  \nolinkurl{src/beacon_pkg/scripts/configure_beacon_gps.py},
+  \nolinkurl{src/bring_up/config/nav2_params.yaml}\\
+{[4]} & RoboFleet team,
+  \href{https://robofleet.readthedocs.io/en/latest/concepts/navigation.html}{Navigation
+  \& Localization}, RoboFleet Read the Docs site, 2026--2027 \\
+\end{longtblr}
+
+\clearpage
+
+\end{document}
