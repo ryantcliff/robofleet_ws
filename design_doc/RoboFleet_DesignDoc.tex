@@ -608,8 +608,6 @@ from the \cmd{docs/} folder of the same repository.
 \cmd{src/urdf\_description/} & Robot model (URDF/xacro and meshes), RViz and
   Gazebo launch files, and the \cmd{test\_yard.sdf} simulation world \\
 \hline
-\cmd{scripts/sim.sh} & Runs the hardware-free simulation and tests \\
-\hline
 \cmd{src/rplidar\_ros/}, \cmd{src/rf2o\_laser\_odometry/},
 \cmd{src/ros2\_mpu9250\_driver/} & Third-party drivers \\
 \hline
@@ -649,7 +647,7 @@ sudo udevadm trigger
 options are listed in Table~\ref{tab:launch-args}.
 
 \begin{verbatim}
-ros2 launch bring_up bringup.launch.py follow:=true slam:=false
+ros2 launch bring_up bringup.launch.py
 \end{verbatim}
 
 \begingroup\small
@@ -668,8 +666,6 @@ ros2 launch bring_up bringup.launch.py follow:=true slam:=false
 \hline
 \cmd{hardware:=false} & Starts navigation without any hardware drivers \\
 \hline
-\cmd{sim:=true} & Fake robot and sensors; use with \cmd{hardware:=false} \\
-\hline
 \cmd{slam:=true} (default) & SLAM Toolbox builds a map and owns the
   \cmd{map} $\rightarrow$ \cmd{odom} transform \\
 \hline
@@ -684,8 +680,28 @@ ros2 launch bring_up bringup.launch.py follow:=true slam:=false
 \end{longtable}
 \endgroup
 
-\textbf{4. Drive with the PS4 controller.} The motors start stopped. Press
-\textbf{Options} to arm them. Nothing moves unless \textbf{R1} is held.
+\textbf{4. Drive with the PS4 controller.} Connect the controller to the
+Jetson in one of two ways:
+
+\begin{itemize}
+  \item \textbf{USB:} plug it in with a micro-USB cable.
+  \item \textbf{Bluetooth:} hold \textbf{Share} and the \textbf{PS} button
+        until the light bar flashes quickly, then pair it once with
+        \cmd{bluetoothctl}. Later, pressing PS reconnects it.
+\end{itemize}
+
+\begin{verbatim}
+bluetoothctl
+  scan on                 # wait for "Wireless Controller", note its address
+  pair XX:XX:XX:XX:XX:XX
+  trust XX:XX:XX:XX:XX:XX
+  connect XX:XX:XX:XX:XX:XX
+  exit
+ros2 topic echo /joy      # values change when buttons are pressed
+\end{verbatim}
+
+The motors start stopped. Press \textbf{Options} to arm them. Nothing moves
+unless \textbf{R1} is held.
 
 \begingroup\small
 \begin{longtable}{|L{3.6cm}|L{\dimexpr\linewidth-3.6cm-4\tabcolsep-3\arrayrulewidth\relax}|}
