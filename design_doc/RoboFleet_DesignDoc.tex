@@ -11,6 +11,8 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\cmd}[1]{\texttt{#1}}
 
@@ -498,6 +500,8 @@ The new sensor mounts keep the BNO085 and S2 in fixed positions. Their dimension
 \end{minipage}\par
 
 \clearpage
+\input{code-guidelines}
+\clearpage
 \chapter{Test Plan}
 
 Each requirement (R-1 to R-8) gets one test, T-1 to T-8. Our docs set the
@@ -658,7 +662,7 @@ configuration instructions, hardware notes, test procedures and known
 limitations.
 
 \clearpage
-\chapter{Debug/Troubleshooting suggestions}
+\input{debugging}
 \clearpage
 
 

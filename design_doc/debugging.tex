@@ -1,0 +1,106 @@
+% Chapter: Debug/Troubleshooting suggestions -- draft by Nhat Dinh
+% Usage in main.tex: replace "\chapter{Debug/Troubleshooting suggestions}" with "\input{debugging}"
+\chapter{Debug/Troubleshooting suggestions}
+
+This chapter lists the first checks to run when something goes wrong, and the
+known problems we inherited. It is based on the Troubleshooting and
+Navigation Debugging pages on Read the Docs (\url{robofleet.readthedocs.io}).
+A symptom that matches an entry here is a starting point, not a confirmed
+root cause.
+
+\section{General Approach}
+
+\begin{enumerate}
+  \item \textbf{Look before changing anything.} Start with read-only commands
+        (\cmd{ros2 topic}, \cmd{ros2 node}, \cmd{dmesg}). Do not clear motor
+        faults, change firmware or edit configuration as a first step.
+  \item \textbf{Remove the hardware from the question.} Reproduce the problem
+        in simulation or in navigation-only mode before touching the robot.
+  \item \textbf{Never power the drive system just to debug.} There is no
+        verified physical motor-power cutoff yet, so powered tests need a
+        plan and a spotter.
+  \item \textbf{Write it down.} Record the date, the command, what you saw and
+        whether the problem is fixed or still open.
+\end{enumerate}
+
+\section{Quick Checks}
+
+\begin{verbatim}
+ros2 node list                            # which nodes are running
+ros2 topic list                           # which topics exist
+ros2 topic hz /scan                       # is the LiDAR publishing, how fast
+ros2 topic echo /imu/data --once          # one IMU message
+ros2 topic echo /gps/robot/fix --once     # one robot GPS fix
+ros2 topic echo /cmd_vel_safe             # what the motors are being told
+ros2 run tf2_ros tf2_echo odom base_link  # is odom -> base_link published
+ls -l /dev/serial/by-id                   # which USB serial devices exist
+\end{verbatim}
+
+\section{Testing Without the Robot}
+
+Navigation-only mode starts the Nav2 servers with no sensors or motors. It
+checks that the processes start; it does not test path following:
+
+\begin{verbatim}
+ros2 launch bring_up bringup.launch.py \
+  hardware:=false enable_mapping:=false autostart:=false
+\end{verbatim}
+
+The smoke tests in \cmd{src/bring\_up/scripts/} run the real navigation and
+localization nodes on fake sensor data, and the unit tests in
+\cmd{src/bring\_up/test/} cover the safety and control logic.
+
+\section{Known Problems}
+
+\begingroup\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-3.6cm-6\tabcolsep-4\arrayrulewidth)/2\relax}|>{\raggedright\arraybackslash}p{\dimexpr(\linewidth-3.6cm-6\tabcolsep-4\arrayrulewidth)/2\relax}|}
+\caption{Common symptoms and first checks}\\
+\hline
+\textbf{Symptom} & \textbf{Likely cause} & \textbf{First checks} \\
+\hline
+\endfirsthead
+\caption[]{Common symptoms and first checks (continued)}\\
+\hline
+\textbf{Symptom} & \textbf{Likely cause} & \textbf{First checks} \\
+\hline
+\endhead
+Nav2 stops updating; costmap warns about ``extrapolation into the future'' &
+  LiDAR scans are timestamped ahead of the available transforms. A tf2
+  deadlock has been suspected but not confirmed. &
+  Compare \cmd{/scan} header times with \cmd{tf2\_echo odom base\_link}; check
+  \cmd{use\_sim\_time} and \cmd{/clock}. Do not shift timestamps backward to
+  hide the warning. \\
+\hline
+Robot drives the wrong way when following GPS &
+  The old MPU-6050 has no magnetometer, so the robot does not know its
+  heading. &
+  Do not use outdoor follow mode until the BNO085 is installed. Then check its
+  I2C detection, mounting direction, yaw offset and magnetic declination. \\
+\hline
+Ultrasonic stop does not stop the robot &
+  Arduino not detected, sonar topics stale, or the robot is being driven with
+  the PS4 controller (the ultrasonic stop is skipped for joystick commands). &
+  Check that the Arduino appears, the three \cmd{/range/...} topics are
+  updating and \cmd{ultrasonic\_estop} is running. Test with Nav2 commands,
+  not the joystick. \\
+\hline
+Motor controllers do not show up over USB &
+  The inherited ODESC controllers have only enumerated with the motor battery
+  connected. &
+  Do not connect the battery just to check this. Read the electrical review
+  page first. \\
+\hline
+Device not found, e.g.\ \cmd{/dev/ublox\_gps} &
+  udev rules not installed, or the device IDs do not match the hardware. &
+  Compare \cmd{ls -l /dev/serial/by-id} with the rules file
+  \cmd{99-roboflock.rules} in \cmd{src/bring\_up/udev/} before installing
+  the rules.
+  Check that the user is in the \cmd{dialout} group. \\
+\hline
+Joystick and motor software already running after boot &
+  The \cmd{roboflock-drive.service} systemd service starts the joystick and
+  motor software automatically. &
+  Check whether the service is enabled before working on the robot. \\
+\hline
+\end{longtable}
+\endgroup
