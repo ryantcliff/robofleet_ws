@@ -618,6 +618,76 @@ from the \cmd{docs/} folder of the same repository.
 \end{longtable}
 \endgroup
 
+\section{Building and Running the Code}
+
+These steps assume a Jetson with Ubuntu 22.04 and ROS~2 Humble installed, and
+the repository cloned to \cmd{\textasciitilde/robofleet\_ws}. The same steps
+are on the Installation page of Read the Docs.
+
+\textbf{1. Build the workspace.}
+
+\begin{verbatim}
+source /opt/ros/humble/setup.bash
+cd ~/robofleet_ws
+rosdep install --from-path src --rosdistro humble -y
+colcon build --symlink-install --executor sequential
+source install/setup.bash
+\end{verbatim}
+
+\textbf{2. Install the device rules (once per Jetson).} The udev rules give
+the sensors fixed names such as \cmd{/dev/ublox\_gps}. Log out and back in
+after the group change.
+
+\begin{verbatim}
+sudo usermod -aG dialout $USER
+sudo cp src/bring_up/udev/99-roboflock.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+\end{verbatim}
+
+\textbf{3. Start the robot.} One launch file starts the whole stack. Its main
+options are listed in Table~\ref{tab:launch-args}.
+
+\begin{verbatim}
+ros2 launch bring_up bringup.launch.py follow:=true slam:=false
+\end{verbatim}
+
+\begingroup\small
+\begin{longtable}{|L{3.6cm}|L{\dimexpr\linewidth-3.6cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\caption{Main options of \cmd{bringup.launch.py}}\label{tab:launch-args}\\
+\hline
+\textbf{Option} & \textbf{What it does} \\
+\hline
+\endfirsthead
+\caption[]{Main options of \cmd{bringup.launch.py} (continued)}\\
+\hline
+\textbf{Option} & \textbf{What it does} \\
+\hline
+\endhead
+\cmd{hardware:=true} (default) & Starts the sensors, GPS and localization \\
+\hline
+\cmd{hardware:=false} & Starts navigation without any hardware drivers \\
+\hline
+\cmd{sim:=true} & Fake robot and sensors; use with \cmd{hardware:=false} \\
+\hline
+\cmd{slam:=true} (default) & SLAM Toolbox builds a map and owns the
+  \cmd{map} $\rightarrow$ \cmd{odom} transform \\
+\hline
+\cmd{slam:=false} & The GPS (global EKF) owns \cmd{map} $\rightarrow$
+  \cmd{odom}; required for follow mode \\
+\hline
+\cmd{follow:=true} & Follows the RoboBeacon; requires \cmd{slam:=false} \\
+\hline
+\cmd{imu:=bno085} & Uses the BNO085 IMU instead of the default MPU-9250,
+  which has no real heading \\
+\hline
+\end{longtable}
+\endgroup
+
+A successful build does not show that the GPS heading, the transforms, the
+motor safety or the sensor mounting are correct on the real robot. Follow the
+Test Plan before driving it.
+
 \section{What the Code Controls}
 
 The code reads the sensors (LiDAR, GPS, IMU and ultrasonic sensors), decides
