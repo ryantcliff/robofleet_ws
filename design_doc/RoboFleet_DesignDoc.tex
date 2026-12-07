@@ -532,6 +532,8 @@ The new sensor mounts keep the BNO085 and S2 in fixed positions. Their dimension
 \end{minipage}\par
 
 \clearpage
+\chapter{Build Instructions}
+\clearpage
 % Chapter: Code Guidelines -- draft by Nhat Dinh
 \chapter{Code Guidelines}
 \begingroup\sloppy % long \cmd{} paths may not break
@@ -760,6 +762,44 @@ New and changed code follows the standard ROS~2 style checks, which
         their own licenses.
 \end{itemize}
 \endgroup
+\clearpage
+\chapter{Standards/Code Adherance}
+
+This chapter lists only the standards the FleetBot is confirmed to follow.
+Numbers in brackets refer
+to the References chapter. (Standards we have not confirmed yet are left out - Jesse.)
+
+\begingroup\small
+\begin{longtable}{|L{2.9cm}|L{2.9cm}|L{\dimexpr\linewidth-7.1cm-8\tabcolsep-5\arrayrulewidth\relax}|L{1.3cm}|}
+\caption{Confirmed standards}\\
+\hline
+\textbf{Standard} & \textbf{What it covers} & \textbf{How the FleetBot follows it} & \textbf{Source} \\
+\hline
+\endfirsthead
+\caption[]{Confirmed standards (continued)}\\
+\hline
+\textbf{Standard} & \textbf{What it covers} & \textbf{How the FleetBot follows it} & \textbf{Source} \\
+\hline
+\endhead
+NMEA 0183 & Text format that GPS receivers output &
+  Both GPS receivers (robot and RoboBeacon) are configured to output GGA
+  sentences at 5\,Hz and 9600\,baud & [3] \\
+\hline
+REP 105 & ROS coordinate frames for mobile robots &
+  The launch files follow the map $\rightarrow$ odom $\rightarrow$ base\_link
+  frame tree. The local EKF publishes odom $\rightarrow$ base\_link, and
+  SLAM Toolbox (mapping mode) or the GPS/global EKF (follow mode) publishes
+  map $\rightarrow$ odom. This is implemented in software; the GPS setup
+  has not been verified outdoors yet & [1], [4] \\
+\hline
+Burning Man speed limit & Maximum driving speed in Black Rock City (5\,mph) &
+  Nav2's target speed and its velocity smoother limit are both set to
+  1.2\,m/s (about 2.7\,mph). This is a configured limit, not a measured
+  speed & [2], [3], [4] \\
+\hline
+\end{longtable}
+\endgroup
+
 \clearpage
 \chapter{Test Plan}
 
