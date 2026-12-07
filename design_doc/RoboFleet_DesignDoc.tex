@@ -84,163 +84,418 @@ To achieve this years requirements , we will be adding a BNO085 IMU so the robot
 \chapter{Enclosure}
 \clearpage
 \chapter{Materials}
+Since we are working with the FleetBot inherited from the 2025--2026 RoboFlock team, 
+we already have most of the parts needed for this year's design. We are keeping the chassis, drive system, main computer and GPS hardware.
+The main additions are an IMU, a replacement LiDAR and a spare Meshtastic radio.
 
-Since we are working with the FleetBot inherited from the 2025--2026
-RoboFlock team, we already have most of the parts needed for this year's
-design. We plan to keep the existing chassis, drive system, main computer
-and GPS hardware where possible. The main changes are adding an IMU,
-replacing the LiDAR and adding another Meshtastic radio for redundancy.
+The parts below follow last year's design [5]. Prices are in USD per unit and do not include tax or shipping.
+Existing part prices are estimated replacement costs.
+An asterisk marks a reference product or revision, and a dash indicates information not listed. 
+The vendor names link to the product listings. 
+Datasheets and diagrams at the end of this chapter.
 
 \section{Existing Parts}
-
-The following parts are based on our hardware inventory
-and the previous team's documentation [5].
+\subsection{Electronics}
 \begin{longtblr}[caption = {Existing FleetBot and RoboBeacon electronics}]{
-    colspec = {Q[5.0cm] Q[0.8cm,c] X},
-    hlines,
-    vlines,
-    cells = {font=\small, halign=l},
-    column{2} = {halign=c},
-    row{1} = {font=\bfseries},
-    rowhead = 1,
+    colspec = {X[1.05,l] Q[0.65cm,c] X[1.1,l] X[1.05,l] Q[1.35cm,r] X[1.2,l]},
+    hlines, vlines,
+    cells = {font=\footnotesize, valign=t},
+    row{1} = {font=\footnotesize\bfseries}, rowhead = 1,
 }
-Part & Qty & Use \\
-NVIDIA Jetson Orin Nano Developer Kit & 1 & Runs ROS 2, localization and Nav2 \\
-Arduino Nano (ATmega328P) & 1 & Sends ultrasonic sensor data to the Jetson \\
-SLAMTEC RPLIDAR A1M8 & 1 & Current LiDAR, to be replaced by the S2 \\
-HC-SR04 ultrasonic sensors & 3 & Short-range obstacle detection (board model not confirmed) \\
-SparkFun GPS-RTK2 (u-blox ZED-F9P-02B) & 1 & FleetBot GPS receiver \\
-u-blox ANN-MB2-00-00 antenna & 1 & FleetBot GPS antenna \\
-SparkFun u-blox NEO-M8P-2-12 & 1 & RoboBeacon GPS receiver \\
-u-blox ANN-MB-00-00 antenna & 1 & RoboBeacon GPS antenna \\
-HC-12 433\,MHz radio & 2 & Short-range serial communication between the FleetBot and RoboBeacon \\
-LILYGO T-Beam AXP2101 V1.2 & 3 & Existing Meshtastic radios (ROBOT, HOME and TOM) \\
-Sabrent HB-UMLS four-port USB hub & 1 & USB connections for the Arduino and other peripherals \\
-Four-port USB hub (unmarked) & 1 & USB connections for the four motor controllers \\
-Microsoft Surface Go 2 & 1 & GPS visualization and testing (final role not decided) \\
+Part & Qty & Manufacturer / part no. & Vendor / part no. & Unit cost & Use \\
+\hyperlink{mat:jetson}{\textcolor{blue}{Jetson Orin Nano Developer Kit}} & 1 & NVIDIA\newline \nolinkurl{945-13766-0000-000} & \href{https://marketplace.nvidia.com/en-us/enterprise/robotics-edge/jetson-orin-nano-super-developer-kit/}{NVIDIA}\newline \nolinkurl{945-13766-0000-000} & \$399.00* & Runs ROS 2 and Nav2. \\
+\hyperlink{mat:nano}{\textcolor{blue}{Arduino Nano (ATmega328P)}} & 1 & Arduino (reference)\newline \nolinkurl{A000005} & \href{https://store-usa.arduino.cc/products/arduino-nano/}{Arduino}\newline \nolinkurl{A000005} & \$25.70* & Reads the ultrasonic sensors. \\
+\hyperlink{mat:a1}{\textcolor{blue}{RPLIDAR A1M8}} & 1 & SLAMTEC\newline \nolinkurl{A1M8} & \href{https://www.robotshop.com/products/rplidar-a1m8-360-degree-laser-scanner-development-kit}{RobotShop}\newline \nolinkurl{RB-Rpk-03} & \$92.82 & Current LiDAR (kit price). \\
+\hyperlink{mat:sonar}{\textcolor{blue}{Ultrasonic sensors}} & 3 & --\newline \nolinkurl{HC-SR04 (reference)} & \href{https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html}{SparkFun}\newline \nolinkurl{SEN-15569} & \$5.25* & Short-range obstacle detection. \\
+\hyperlink{mat:robotgps}{\textcolor{blue}{FleetBot GPS board}} & 1 & SparkFun / u-blox\newline \nolinkurl{GPS-15136 / ZED-F9P-02B} & \href{https://www.sparkfun.com/sparkfun-gps-rtk2-board-zed-f9p-qwiic-gps-15136.html}{SparkFun}\newline \nolinkurl{GPS-15136} & \$259.95* & FleetBot GPS receiver. \\
+\hyperlink{mat:robotant}{\textcolor{blue}{FleetBot GPS antenna}} & 1 & u-blox\newline \nolinkurl{ANN-MB2-00-00} & \href{https://www.findchips.com/search/ANN-MB2-00}{Mouser (via Findchips)}\newline \nolinkurl{377-ANN-MB2-00} & \$81.00* & FleetBot GPS antenna. \\
+\hyperlink{mat:beacongps}{\textcolor{blue}{RoboBeacon GPS board}} & 1 & SparkFun / u-blox\newline \nolinkurl{GPS-15005 / NEO-M8P-2-12} & \href{https://www.sparkfun.com/sparkfun-gps-rtk-board-neo-m8p-2-qwiic.html?___store=default}{SparkFun}\newline \nolinkurl{GPS-15005} & \$149.95* & RoboBeacon GPS receiver. \\
+\hyperlink{mat:beaconant}{\textcolor{blue}{RoboBeacon GPS antenna}} & 1 & u-blox\newline \nolinkurl{ANN-MB-00-00} & \href{https://www.digikey.com/en/products/detail/u-blox/ANN-MB-00/9817928}{DigiKey}\newline \nolinkurl{672-ANN-MB-00-ND} & \$61.71 & RoboBeacon GPS antenna. \\
+\hyperlink{mat:hc12}{\textcolor{blue}{433 MHz serial radio}} & 2 & --\newline \nolinkurl{HC-12} & \href{https://shillehtek.com/products/hc-12-433mhz-serial-transceiver-si4438-arduino-esp32}{ShillehTek}\newline \nolinkurl{ST-DUQ5ISCJRHVV} & \$12.99* & Short-range communication. \\
+\hyperlink{mat:tbeam}{\textcolor{blue}{T-Beam Meshtastic radio}} & 3 & LILYGO\newline \nolinkurl{T-Beam V1.2 AXP2101} & \href{https://lilygo.cc/products/t-beam-meshtastic?variant=45348463182005}{LILYGO}\newline \nolinkurl{Variant 45348463182005} & \$31.99* & Meshtastic communication. \\
+\hyperlink{mat:sabrent}{\textcolor{blue}{4-port USB hub}} & 1 & Sabrent\newline \nolinkurl{HB-UMLS} & \href{https://sabrent.com/products/HB-UMLS}{Sabrent}\newline \nolinkurl{HB-UMLS} & \$7.95 & Arduino and other USB peripherals. \\
+\hyperlink{mat:hub}{\textcolor{blue}{Unmarked 4-port USB hub}} & 1 & -- & -- & -- & Motor controller USB connections. \\
+\hyperlink{mat:tablet}{\textcolor{blue}{Surface Go 2 tablet}} & 1 & Microsoft\newline \nolinkurl{Surface Go 2} & -- & -- & Monitor location and receive notifications. \\
+\hyperlink{mat:ps4}{\textcolor{blue}{DualShock 4 controller}} & 1 & Sony\newline \nolinkurl{DualShock 4} & -- & -- & Manual control. \\
 \end{longtblr}
 
+\subsection{Drive System and Power}
 \begin{longtblr}[caption = {Existing drive system and power components}]{
-    colspec = {Q[5.0cm] Q[0.8cm,c] X},
-    hlines,
-    vlines,
-    cells = {font=\small, halign=l},
-    column{2} = {halign=c},
-    row{1} = {font=\bfseries},
-    rowhead = 1,
+    colspec = {X[1.05,l] Q[0.65cm,c] X[1.1,l] X[1.05,l] Q[1.35cm,r] X[1.2,l]},
+    hlines, vlines,
+    cells = {font=\footnotesize, valign=t},
+    row{1} = {font=\footnotesize\bfseries}, rowhead = 1,
 }
-Part & Qty & Use \\
-STEPPERONLINE M82B200-24P-30S/G82-30S1 & 4 & 24\,V, 200\,W geared brushless DC motors, one per wheel \\
-ODESC V4.2 motor controller & 4 & Controls each motor (voltage rating under review) \\
-2\,\(\Omega\), 50\,W braking resistor & 4 & Dissipates braking energy (thermal suitability not checked) \\
-HOT PAXX 7S4P Li-ion battery & 1 & Motor power supply (25.2\,V nominal, 20\,Ah) \\
-Zeee 3S LiPo battery & 1 & Jetson power supply (11.1\,V nominal, 6000\,mAh) \\
-LM2596 DC-DC buck converter & 1 & Steps down the Jetson battery voltage \\
-Fuse block & 2 & Separate motor and Jetson power distribution \\
-20\,A fuse & 4 & One fuse for each motor controller \\
-5\,A fuse & 1 & Jetson power circuit \\
-Pneumatic tires with metal rims (4.10/3.50-4) & 4 & Existing wheels, approximately 10 inches in outside diameter \\
+Part & Qty & Manufacturer / part no. & Vendor / part no. & Unit cost & Use \\
+\hyperlink{mat:motor}{\textcolor{blue}{Geared BLDC motor}} & 4 & StepperOnline\newline \nolinkurl{M82B200-24P-30S/G82-30S1} & \href{https://www.stepperonline.co.uk/24v-200w-100rpm-geared-brushless-dc-motor-15-00nm-2124-17oz-in-30-1-planetary-gearbox-m82b200-24p-30s-g82-30s1.html}{StepperOnline}\newline \nolinkurl{M82B200-24P-30S/G82-30S1} & \$58.48 & 24 V, 200 W, one per wheel. \\
+\hyperlink{mat:odesc}{\textcolor{blue}{Motor controller}} & 4 & ODESC\newline \nolinkurl{ODESC V4.2} & \href{https://sequremall.com/products/odesc-v4-2-single-drive-high-current-high-precision-brushless-servo-motor-controller}{SEQURE}\newline \nolinkurl{ODESCV4224V} & \$34.99* & Controls each drive motor. \\
+\hyperlink{mat:motorbat}{\textcolor{blue}{Motor battery}} & 1 & HOT PAXX\newline \nolinkurl{7S4P, 25.2 V, 20 Ah} & \href{https://www.hotpaxx.com/product-page/24v-20ah-40a-lithium-ion-battery}{HOT PAXX}\newline \nolinkurl{25.2V20AH40A1} & \$186.00* & Powers the drive system. \\
+\hyperlink{mat:jetsonbat}{\textcolor{blue}{Jetson battery}} & 1 & Zeee\newline \nolinkurl{3S, 11.1 V, 6000 mAh} & Zeee & -- & Powers the Jetson. \\
+\hyperlink{mat:buck}{\textcolor{blue}{DC-DC buck board}} & 1 & TI LM2596 (IC)\newline \nolinkurl{LM2596} & -- & -- & Steps down the Jetson battery voltage. \\
+\hyperlink{mat:fuseblock}{\textcolor{blue}{Fuse block}} & 2 & -- & -- & -- & Separate motor and Jetson power distribution. \\
+\hyperlink{mat:fuse20}{\textcolor{blue}{20 A fuse}} & 4 & --\newline \nolinkurl{20 A} & -- & -- & One per motor controller. \\
+\hyperlink{mat:fuse5}{\textcolor{blue}{5 A fuse}} & 1 & --\newline \nolinkurl{5 A} & -- & -- & Jetson power circuit. \\
+\hyperlink{mat:brake}{\textcolor{blue}{Braking resistor}} & 4 & --\newline 2\,$\Omega$, 50\,W & Included with the ESC & -- & Dissipates braking energy. \\
+\hyperlink{mat:wheel}{\textcolor{blue}{Pneumatic wheel and rim}} & 4 & --\newline \nolinkurl{4.10/3.50-4} & \href{https://www.tractorsupply.com/tsc/product/pneumatic-wheel-410-350-4-3551979}{Tractor Supply}\newline \nolinkurl{3551979}* & -- & 10 in. pneumatic wheel. \\
 \end{longtblr}
-
-We will also keep the PS4 DualShock controller for manual control.
-The RoboBeacon uses a portable power source [5], but we still need
-to confirm the battery specifications.
 
 \section{Mechanical Parts}
+Below are the inherited chassis and drive system components from last year's design [5]. 
+Most of the mechanical changes this year will be to the enclosure.
+We plan to use a lighter color to reduce heat buildup and better protect the electronics and connections from dust and moisture, while not fully weather proofing the robot.
+The part IDs below correspond to the previous team's parts catalog as a better way to reference them and to provide the CAD files [5]. 
+Otherwise the non team fabricated parts are fairly standard stock items that can be bought and cut to size or modified as needed.
 
-We are keeping the chassis and drive system from last year's design [5].
-Most of the mechanical changes this year will be to the enclosure. We plan
-to use a lighter color to reduce heat buildup and better protect the
-electronics and connections from dust and moisture.
-
-The quantities below are from the previous team's design and were checked against the current fleetbot.
-
-\begin{longtblr}[caption = {Inherited mechanical design and hardware}]{
-    colspec = {X Q[1.0cm,c] X},
-    hlines,
-    vlines,
-    cells = {font=\small, halign=l},
-    column{2} = {halign=c},
-    row{1} = {font=\bfseries},
-    rowhead = 1,
+\begin{longtblr}[caption = {Inherited mechanical parts}]{
+ colspec = {X[1.2,l] Q[0.85cm,c] X[1.05,l] X[1.05,l] Q[1.25cm,r] X[0.9,l]},
+ hlines,vlines,cells={font=\footnotesize,valign=t},row{1}={font=\bfseries},rowhead=1,
 }
-Part & Qty & Use \\
-4080 aluminum T-slot extrusion & 2 & Side rails for the drive system \\
-Main chassis frame & 1 & Supports the body and suspension \\
-Printed motor brackets & 4 & Mount the motors to the side rails \\
-Motor shaft couplings & 4 & Transfer torque from the motors to the wheels \\
-Wheel drive adapters & 4 & Connect the couplings to the wheel hubs \\
-Rocker body brackets and pivot hubs & 2 each & Suspension mounting and side pivots \\
-Hollow pivot rods and solid through-shaft & 2 + 1 & Suspension pivot assembly \\
-Rocker differential arm & 1 & Links the left and right suspension assemblies \\
-Pushrod assemblies & 2 & Connect the rocker arm to the suspension brackets \\
-Ball-joint rod ends & 4 & Two ends per pushrod \\
-Hull, electronics tray and battery compartment & TBD & Housing and mounting for the electronics and batteries \\
-Sensor mounts and GPS antenna mount & TBD & Hold sensors in their required positions \\
-Bearings, screws, T-nuts, threaded inserts and other fasteners & TBD & Assembly hardware (sizes and quantities TBD) \\
+Part & Qty & Design part no. & Manufacturer / vendor & Unit cost & Use \\
+\hyperlink{mat:rails}{\textcolor{blue}{4080 aluminum T-slot extrusion}} & 2 & \nolinkurl{RV1-CHS-FRM-001} & Stock & -- & Side rails \\
+\hyperlink{mat:frame}{\textcolor{blue}{Main chassis frame}} & 1 & \nolinkurl{RV1-CHS-001} & Team fabricated & -- & Supports body and suspension \\
+\hyperlink{mat:brackets}{\textcolor{blue}{Motor brackets}} & 4 & \nolinkurl{RV1-DRV-BKT-001} & Team fabricated & -- & Mount motors \\
+\hyperlink{mat:couplings}{\textcolor{blue}{Shaft couplings}} & 4 & \nolinkurl{RV1-DRV-CPL-001} & Stock & -- & Transfer motor torque \\
+\hyperlink{mat:adapters}{\textcolor{blue}{Wheel drive adapters}} & 4 & \nolinkurl{RV1-WHL-001} & Team fabricated & -- & Connect wheels to couplings \\
+\hyperlink{mat:rocker}{\textcolor{blue}{Rocker body brackets}} & 2 & \nolinkurl{RV1-SUS-RBR-001} & Team fabricated & -- & Suspension mounts \\
+\hyperlink{mat:pivots}{\textcolor{blue}{Pivot hubs}} & 2 & \nolinkurl{RV1-SUS-HUB-001} & Stock & -- & Side pivots \\
+\hyperlink{mat:rods}{\textcolor{blue}{Hollow rods / solid through-shaft}} & 2 + 1 & -- & Stock & -- & Suspension pivot \\
+\hyperlink{mat:arm}{\textcolor{blue}{Rocker differential arm}} & 1 & \nolinkurl{RV1-SUS-001} & Team fabricated & -- & Links both sides \\
+\hyperlink{mat:pushrods}{\textcolor{blue}{Pushrod assemblies}} & 2 & \nolinkurl{RV1-SUS-002} & Team assembly & -- & Connect rocker arm \\
+\hyperlink{mat:rodends}{\textcolor{blue}{Ball-joint rod ends}} & 4 & -- & Stock & -- & Two per pushrod \\
+\hyperlink{mat:hull}{\textcolor{blue}{Main hull}} & 1 & \nolinkurl{RV1-HUL-001} & Team fabricated & -- & Electronics enclosure \\
+\hyperlink{mat:top}{\textcolor{blue}{Hull top}} & 1 & \nolinkurl{RV1-HUL-002} & Team fabricated & -- & Holds LiDAR and GPS \\
+\hyperlink{mat:batterybox}{\textcolor{blue}{Battery compartment}} & 1 & \nolinkurl{RV1-HUL-003} & Team fabricated & -- & Houses battery \\
+\hyperlink{mat:lidarmount}{\textcolor{blue}{Original LiDAR mounting bracket}} & 1 & \nolinkurl{RV1-ELE-BKT-001} & Team fabricated & -- & Mounts the A1M8. \\
+\hyperlink{mat:mounts}{\textcolor{blue}{Electronics tray and mounts}} & -- & -- & Team fabricated & -- & Mount electronics \\
+\hyperlink{mat:hardware}{\textcolor{blue}{Bearings, screws, T-nuts, inserts and other fasteners}} & -- & \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/hardware_catalog.html}{Hardware catalog} & Stock & -- & Assembly hardware \\
 \end{longtblr}
 
 \section{New Parts}
-
-The following parts are needed to improve the FleetBot's navigation,
-obstacle detection and communication.
+The following parts are needed to improve the FleetBot's navigation, obstacle detection and communication.
 
 \begin{longtblr}[caption = {New parts for the FleetBot}]{
-    colspec = {Q[5.0cm] Q[0.8cm,c] X},
-    hlines,
-    vlines,
-    cells = {font=\small, halign=l},
-    column{2} = {halign=c},
-    row{1} = {font=\bfseries},
-    rowhead = 1,
+    colspec = {X[1.05,l] Q[0.65cm,c] X[1.1,l] X[1.05,l] Q[1.35cm,r] X[1.2,l]},
+    hlines, vlines,
+    cells = {font=\footnotesize, valign=t},
+    row{1} = {font=\footnotesize\bfseries}, rowhead = 1,
+}
+Part & Qty & Manufacturer / part no. & Vendor / part no. & Unit cost & Use \\
+\hyperlink{mat:imu}{\textcolor{blue}{Absolute orientation IMU}} & 1 & Adafruit\newline \nolinkurl{4754 (BNO085)} & \href{https://www.adafruit.com/product/4754}{Adafruit}\newline \nolinkurl{4754} & \$29.50 & Gives the FleetBot an absolute heading. \\
+\hyperlink{mat:s2}{\textcolor{blue}{RPLIDAR S2 (30 m)}} & 1 & SLAMTEC\newline \nolinkurl{S2M1-R} & \href{https://www.robotshop.com/products/rplidar-s2-360-laser-scanner-30-m}{RobotShop}\newline \nolinkurl{RB-Rpk-20} & \$413.18 & Replaces the A1M8 for obstacle detection and weather resistance. \\
+\hyperlink{mat:s2usb}{\textcolor{blue}{S2 USB/serial adapter}} & 1 & SLAMTEC\newline \nolinkurl{RPLidar_Adapter_USB_Board_S2} & \href{https://www.robotshop.com/products/usb-adapter-board-for-rplidar-s2-laser-scanner}{RobotShop}\newline \nolinkurl{RB-Rpk-30} & \$20.38 & Connects the S2 to the Jetson over USB. \\
+\hyperlink{mat:spare}{\textcolor{blue}{T-Beam Meshtastic radio, soldered OLED}} & 1 & LILYGO\newline \nolinkurl{T-Beam Meshtastic} & \href{https://lilygo.cc/products/t-beam-meshtastic?variant=45348463182005}{LILYGO}\newline \nolinkurl{Variant 45348463182005} & \$31.99 & Additional Meshtastic radio to keep as a spare. \\
+\end{longtblr}
+
+The listed new parts total \$495.05 before shipping and tax.
+
+\begin{longtblr}[caption={New materials still to be selected}]{
+ colspec={X Q[1.2cm,c] X},hlines,vlines,cells={font=\small},row{1}={font=\bfseries},rowhead=1,
 }
 Part & Qty & Use \\
-\href{https://www.adafruit.com/product/4754}{Adafruit BNO085 Absolute Orientation IMU} & 1 &
-  Gives the FleetBot an absolute heading for GPS navigation \\
-\href{https://www.robotshop.com/products/rplidar-s2-360-laser-scanner-30-m}
-{SLAMTEC RPLIDAR S2 (30\,m)} & 1 &
-Replaces the A1M8 for obstacle detection and better weather resistance \\
-\href{https://www.robotshop.com/products/usb-adapter-board-for-rplidar-s2-laser-scanner}
-{RPLIDAR S2 USB/Serial Adapter} & 1 &
-Connects the S2 to the Jetson over USB \\
-\href{https://lilygo.cc/products/t-beam-meshtastic?variant=45348463182005}{LILYGO T-Beam Meshtastic Radio (soldered OLED)} & 1 &
-  Additional Meshtastic radio to keep as a spare \\
+\hyperlink{mat:seals}{\textcolor{blue}{Enclosure material, seals and cable glands}} & TBD & Protects electronics and connections from heat, dust and moisture \\
+\hyperlink{mat:newmounts}{\textcolor{blue}{IMU and LiDAR mounting hardware}} & TBD & Mounts the new sensors in fixed positions \\
 \end{longtblr}
 
 \clearpage
-\chapter{Build Instructions}
-\clearpage
-\chapter{Code Guidelines}
-\clearpage
-\chapter{Standards/Code Adherance}
+\section{Part Specifications and Datasheets}
+The following sections describe the parts used on the FleetBot and RoboBeacon. 
+The links open datasheets, pinout diagrams, schematics and mechanical drawings. 
+For parts without a datasheet, the available specifications are listed instead.
 
-This chapter lists only the standards the FleetBot is confirmed to follow.
-Numbers in brackets refer
-to the References chapter. (Standards we have not confirmed yet are left out - Jesse.)
+\subsection{Electronics}
 
-\begin{longtblr}[caption = {Confirmed standards}]{
-    colspec = {Q[2.9cm] Q[2.9cm] X Q[1.3cm]},
-    hlines,
-    vlines,
-    cells = {font=\small, halign=l},
-    row{1} = {font=\small\bfseries},
-    rowhead = 1,
-}
-Standard & What it covers & How the FleetBot follows it & Source \\
-NMEA 0183 & Text format that GPS receivers output &
-  Both GPS receivers (robot and RoboBeacon) are configured to output GGA
-  sentences at 5\,Hz and 9600\,baud & [3] \\
-REP 105 & ROS coordinate frames for mobile robots &
-  The launch files follow the map $\rightarrow$ odom $\rightarrow$ base\_link
-  frame tree. The local EKF publishes odom $\rightarrow$ base\_link, and
-  SLAM Toolbox (mapping mode) or the GPS/global EKF (follow mode) publishes
-  map $\rightarrow$ odom. This is implemented in software; the GPS setup
-  has not been verified outdoors yet & [1], [4] \\
-Burning Man speed limit & Maximum driving speed in Black Rock City (5\,mph) &
-  Nav2's target speed and its velocity smoother limit are both set to
-  1.2\,m/s (about 2.7\,mph). This is a configured limit, not a measured
-  speed & [2], [3], [4] \\
-\end{longtblr}
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:jetson}{\textbf{NVIDIA Jetson Orin Nano Developer Kit}}\par
+The Jetson is the main computer of the FleetBot. It has a six-core Arm Cortex-A78AE CPU, 8\,GB LPDDR5 memory, a 1024-core Ampere GPU, four USB-A ports and a 40-pin expansion header. The Super software configuration supports 7--25\,W power modes.
+\par\smallskip\noindent \href{https://www.mouser.com/pdfDocs/Jetson_Orin_Nano_Series_DS-11105-001_v11.pdf}{Module datasheet (PDF, rev. 1.1)} \enspace|\enspace \href{https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/hardware_layout.html}{Carrier board layout} \enspace|\enspace \href{https://jetsonhacks.com/nvidia-jetson-orin-nano-gpio-header-pinout/}{J12 pinout (reference)} \enspace|\enspace \href{https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/}{Developer kit guide} \enspace|\enspace \href{https://developer.nvidia.com/embedded/downloads}{NVIDIA download center}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:nano}{\textbf{Arduino Nano (ATmega328P)}}\par
+The Arduino reads the three ultrasonic sensors. It uses a 16\,MHz microcontroller with 32\,kB flash and 2\,kB SRAM. The board has a Mini-B USB port, 5\,V logic, digital and analog pins, and UART, I2C and SPI interfaces.
+\par\smallskip\noindent \href{https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf}{Datasheet (PDF)} \enspace|\enspace \href{https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf}{Full board pinout diagram (PDF)} \enspace|\enspace \href{https://docs.arduino.cc/resources/schematics/A000005-schematics.pdf}{Board schematic (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:a1}{\textbf{SLAMTEC RPLIDAR A1M8}}\par
+The A1M8 is the original LiDAR on the FleetBot. It has a 360-degree scan, a 0.15--12\,m measurement range and a serial interface. The original scanner uses a USB adapter and will be replaced by the S2.
+\par\smallskip\noindent \href{https://cdn-shop.adafruit.com/product-files/4010/4010_datasheet.pdf}{Datasheet (PDF)} \enspace|\enspace \href{https://cdn-shop.adafruit.com/product-files/4010/4010_datasheet.pdf\#page=9}{Connector diagram (p. 9)} \enspace|\enspace \href{https://cdn-shop.adafruit.com/product-files/4010/4010_datasheet.pdf\#page=16}{Dimensions (p. 16)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:sonar}{\textbf{Ultrasonic Distance Sensors (HC-SR04 reference)}}\par
+The three front-facing sensors are used for short-range obstacle detection. The HC-SR04 uses a 5\,V supply, a trigger/echo interface and has a rated range of 2--400\,cm. The reference board measures 45 $\times$ 20 $\times$ 15\,mm.
+\par\smallskip\noindent \href{https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf}{Datasheet (PDF)} \enspace|\enspace \href{https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html}{Board and pin reference}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:robotgps}{\textbf{SparkFun GPS-RTK2 (u-blox ZED-F9P-02B)}}\par
+The GPS receiver on the FleetBot supports multi-band GNSS and RTK. It supports USB, UART, I2C and SPI. The receiver module measures 17 $\times$ 22 $\times$ 2.4\,mm; the breakout board is larger. RTK requires correction data to achieve its rated accuracy.
+\par\smallskip\noindent \href{https://content.u-blox.com/sites/default/files/documents/ZED-F9P-02B_DataSheet_UBX-21023276.pdf}{Module datasheet (PDF)} \enspace|\enspace \href{https://content.u-blox.com/sites/default/files/documents/ZED-F9P-02B_DataSheet_UBX-21023276.pdf\#page=11}{Module pinout, Fig. 3 (p. 11)} \enspace|\enspace \href{https://cdn.sparkfun.com/assets/9/a/0/0/a/Qwiic_GPS-RTK2_-_ublox_ZED-F9P.pdf}{SparkFun board schematic (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:robotant}{\textbf{u-blox ANN-MB2-00 GPS Antenna}}\par
+The ANN-MB2 is an active multi-band GNSS antenna supporting L1, L2, L5 and additional satellite bands. It is used with the FleetBot GPS receiver and is mounted on top of the enclosure.
+\par\smallskip\noindent \href{https://incremental-content.u-blox.com/sites/default/files/documents/ANN-MB2_DataSheet_UBXDOC-963802114-12775.pdf}{Datasheet (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:beacongps}{\textbf{SparkFun GPS-RTK (u-blox NEO-M8P-2-12)}}\par
+The NEO-M8P provides GPS coordinates for the RoboBeacon. It supports RTK, USB, UART, I2C and SPI. The GNSS module measures 12.2 $\times$ 16 $\times$ 2.4\,mm, excluding the breakout board.
+\par\smallskip\noindent \href{https://cdn.sparkfun.com/assets/2/f/6/8/3/NEO-M8P_DataSheet__UBX-15016656_.pdf}{Module datasheet (PDF)} \enspace|\enspace \href{https://cdn.sparkfun.com/assets/2/f/6/8/3/NEO-M8P_DataSheet__UBX-15016656_.pdf\#page=16}{Module pinout, Fig. 5 (p. 16)} \enspace|\enspace \href{https://cdn.sparkfun.com/assets/f/f/5/c/8/Qwiic_GPS-RTK_-_ublox_NEO-M8P.pdf}{SparkFun board schematic (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:beaconant}{\textbf{u-blox ANN-MB-00 GPS Antenna}}\par
+This active GNSS antenna supports the L1 and L2 bands and has a 5\,m cable with an SMA plug. It provides satellite reception for the RoboBeacon GPS receiver.
+\par\smallskip\noindent \href{https://content.u-blox.com/sites/default/files/documents/ANN-MB_DataSheet_UBX-18049862.pdf}{Datasheet (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:hc12}{\textbf{HC-12 Wireless Serial Port Module}}\par
+The HC-12 provides short-range radio communication between the FleetBot and RoboBeacon. It is a 433\,MHz-band UART module with a 3.2--5.5\,V supply range and an external antenna connection. Its permitted operating frequencies and transmit power depend on local regulations.
+\par\smallskip\noindent \href{https://statics3.seeedstudio.com/assets/file/bazaar/product/HC-12_english_datasheets.pdf}{User manual (PDF)} \enspace|\enspace \href{https://statics3.seeedstudio.com/assets/file/bazaar/product/HC-12_english_datasheets.pdf\#page=3}{Pin definitions (p. 3)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:tbeam}{\textbf{LILYGO T-Beam V1.2 AXP2101}}\par
+The T-Beam is used for long-range Meshtastic communication. The board includes an ESP32, a LoRa transceiver, GNSS receiver and AXP2101 power management. It supports USB and a single compatible lithium-ion cell. The US network uses 915\,MHz hardware.
+\par\smallskip\noindent \href{https://github.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/blob/master/docs/en/t_beam/t_beam_hw.md}{Hardware specifications and pin diagrams} \enspace|\enspace \href{https://github.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/blob/master/schematic/LilyGo_TBeam_V1.2.pdf}{V1.2 board schematic (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:sabrent}{\textbf{Sabrent HB-UMLS USB Hub}}\par
+A four-port USB 2.0 hub with individual port switches. It provides additional USB connections for the Arduino and other peripherals.
+\par\smallskip\noindent \href{https://sabrent.com/products/HB-UMLS}{Product specifications}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:hub}{\textbf{Four-Port USB Hub}}\par
+The second USB hub provides four data connections for the ODESC controllers. It is a standard USB data hub; no model-specific datasheet is listed.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:beaconpower}{\textbf{RoboBeacon USB Power Source}}\par
+The portable power source provides regulated 5\,V USB power for the beacon electronics. The battery capacity and model are not listed in the parts documentation.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:tablet}{\textbf{Microsoft Surface Go 2}}\par
+The tablet is used for GPS visualization and communication testing. It has a 10.5-inch display, USB-C port and Windows operating system.
+\par\smallskip\noindent \href{https://support.microsoft.com/en-us/surface/models/surface-go-2-specs-and-features}{Specifications and port diagram}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:ps4}{\textbf{Sony DualShock 4}}\par
+The PS4 controller is used for manual control of the FleetBot. It supports Bluetooth and USB communication.
+\par\smallskip\noindent \href{https://www.playstation.com/en-us/support/hardware/manuals/}{Sony manuals}
+\end{minipage}\par
+
+\subsection{Drive System and Power}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:motor}{\textbf{STEPPERONLINE Geared BLDC Motor}}\par
+Model M82B200-24P-30S/G82-30S1. Each motor is rated at 24\,V, 200\,W, 10.5\,A, 100\,RPM and 15\,Nm. The planetary gearbox has a 30:1 ratio. The motor has a 19\,mm keyed output shaft, 82\,mm frame diameter and a body length of 181.2\,mm. Hall sensors provide rotor position feedback.
+\par\smallskip\noindent \href{https://files.omc-stepperonline.com/M82B200-24P-30S_G82-30S1_Full_Datasheet.pdf}{Manufacturer datasheet, dimensions and lead diagram (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:odesc}{\textbf{ODESC V4.2 Motor Controller}}\par
+The ODESC controls one BLDC motor using field-oriented control. It supports Hall sensors, USB, CAN and UART, and measures 63 $\times$ 58 $\times$ 30\,mm. The controller is available in 24\,V and 56\,V versions. The 24\,V version is not rated for the motor battery at full charge.
+\par\smallskip\noindent \href{https://sequremall.com/products/odesc-v4-2-single-drive-high-current-high-precision-brushless-servo-motor-controller}{Manufacturer specifications} \enspace|\enspace \href{https://sequremall.com/cdn/shop/files/7_516050fa-a989-473a-8cea-d4ecb49175c3.jpg?v=1686985598&width=1920}{Manufacturer connector diagram (56 V pictured)} \enspace|\enspace \href{https://github.com/odriverobotics/ODrive/blob/master/docs/specifications.rst}{ODrive v3.6 reference specifications}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:motorbat}{\textbf{HOT PAXX 7S4P Lithium-Ion Battery}}\par
+The motor battery is rated at 25.2\,V nominal and 20\,Ah (29.4\,V fully charged). Last year's design [5, p. 55] lists a 40\,A continuous discharge rating, XT90 discharge connector and XT60 charge connector. The full-charge voltage must be within the motor controller rating.
+\par\smallskip\noindent \href{https://www.hotpaxx.com/product-page/24v-20ah-40a-lithium-ion-battery}{Manufacturer battery specifications}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:jetsonbat}{\textbf{Zeee 3S LiPo Battery}}\par
+The Jetson battery has an 11.1\,V nominal voltage and a capacity of 6000\,mAh (12.6\,V fully charged). The linked battery is a reference for the 3S 80C series; connector options vary.
+\par\smallskip\noindent \href{https://zeeebattery.com/products/zeee-3s-lipo-battery-6000mah-111v-80c-ec5}{Reference battery specifications}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:buck}{\textbf{LM2596 DC-DC Buck Converter}}\par
+The converter is used in the Jetson power circuit. The LM2596 regulator IC operates at 150\,kHz and is rated for up to 3\,A under its specified conditions. The module output and cooling determine its actual capacity; the regulator is not a boost converter.
+\par\smallskip\noindent \href{https://www.ti.com/lit/ds/symlink/lm2596.pdf}{TI regulator datasheet (PDF)} \enspace|\enspace \href{https://www.ti.com/lit/ds/symlink/lm2596.pdf\#page=4}{IC pin diagram (p. 4)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:fuseblock}{\textbf{Fuse Blocks}}\par
+Two fuse blocks distribute power separately to the motor and Jetson circuits. Replacement blocks must match the DC voltage, fuse type and current rating of the circuit. No specific manufacturer datasheet is listed.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:fuse20}{\textbf{20 A Fuses}}\par
+Four 20\,A fuses are used for the motor controller circuits. The fuse voltage and interrupt ratings must be suitable for the DC battery circuit.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:fuse5}{\textbf{5 A Fuse}}\par
+The 5\,A fuse is used for the Jetson power circuit. The fuse type and DC voltage rating must match its holder and circuit.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:brake}{\textbf{Braking Resistors}}\par
+Each motor controller has a 2\,$\Omega$, 50\,W braking resistor to dissipate braking energy. The ODESC product listing includes this resistor.
+\par\smallskip\noindent \href{https://sequremall.com/products/odesc-v4-2-single-drive-high-current-high-precision-brushless-servo-motor-controller}{Controller kit specifications}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:wheel}{\textbf{Pneumatic Wheel and Rim}}\par
+The wheels are approximately 10 inches in diameter and marked 4.10/3.50-4. The reference wheel listing uses the same tire size; hub and bearing dimensions are important for replacement.
+\par\smallskip\noindent \href{https://www.tractorsupply.com/tsc/product/pneumatic-wheel-410-350-4-3551979}{Reference wheel specifications}
+\end{minipage}\par
+
+\subsection{Mechanical Parts}
+
+The design files, drawings, and print specifications for the mechanical parts are organized by part ID in the \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{RoboFlock Parts Catalog}. Fasteners and bearings are listed in the \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/hardware_catalog.html}{Hardware Catalog}. The \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/fabrication_guide.html}{Fabrication Guide} contains the original assembly details [5].
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:rails}{\textbf{4080 Aluminum T-slot Extrusion}}\par
+RV1-CHS-FRM-001. Two 40 by 80 mm aluminum rails support the drive assemblies.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:frame}{\textbf{Main Chassis Frame}}\par
+RV1-CHS-001. Printed structural frame with suspension bearing seats and mounting locations for the hull and battery compartment.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:brackets}{\textbf{Motor Brackets}}\par
+RV1-DRV-BKT-001. Four printed brackets support the motors and their shaft bearings.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:couplings}{\textbf{Shaft Couplings}}\par
+RV1-DRV-CPL-001. Clamping couplings mate with the keyed motor shaft and wheel adapter.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:adapters}{\textbf{Wheel Drive Adapters}}\par
+RV1-WHL-001. Printed adapters transfer motor torque to the wheel hubs.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:rocker}{\textbf{Rocker Body Brackets}}\par
+RV1-SUS-RBR-001. Two printed brackets support the suspension pivots.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:pivots}{\textbf{Pivot Hubs}}\par
+RV1-SUS-HUB-001. Two hubs with a 12 mm bore form the side pivots.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:rods}{\textbf{Hollow Rods and Solid Through-Shaft}}\par
+Two hollow rod stubs and one solid center shaft form the common suspension pivot axis.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/hardware_catalog.html}{Hardware catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:arm}{\textbf{Rocker Differential Arm}}\par
+RV1-SUS-001. Printed differential arm couples the left and right suspension assemblies.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:pushrods}{\textbf{Pushrod Assemblies}}\par
+RV1-SUS-002. Two adjustable assemblies each contain a threaded rod and two ball-joint ends.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:rodends}{\textbf{Ball-Joint Rod Ends}}\par
+Four rod ends allow articulation at the pushrods; jam nuts maintain the adjusted length.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/hardware_catalog.html}{Hardware catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:hull}{\textbf{Main Hull}}\par
+RV1-HUL-001. Printed enclosure for the Jetson, controllers and electronics.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:top}{\textbf{Hull Top}}\par
+RV1-HUL-002. Removable top cover with mounting positions for the LiDAR and GPS antenna.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:batterybox}{\textbf{Battery Compartment}}\par
+RV1-HUL-003. Lower printed enclosure for the power system.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:lidarmount}{\textbf{Original LiDAR Mounting Bracket}}\par
+RV1-ELE-BKT-001. A1M8 twist-lock mount with four M2.5 brass heat-set inserts.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:mounts}{\textbf{Electronics Tray and Mounts}}\par
+Printed mounts keep the sensors and electronics in fixed positions.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/parts_catalog.html}{Part catalog}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:hardware}{\textbf{Bearings and Assembly Hardware}}\par
+Radial bearings support the motor shafts and frame pivots. The hardware catalog includes M2.5 and M6 heat-set inserts, fasteners and linkage hardware.
+\par\smallskip\noindent \href{https://roboflock-documentation.readthedocs.io/en/latest/construction_docs/hardware_catalog.html}{Hardware catalog}
+\end{minipage}\par
+
+\subsection{New Parts}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:imu}{\textbf{Adafruit BNO085 Absolute Orientation IMU}}\par
+The BNO085 combines an accelerometer, gyroscope and magnetometer with onboard sensor fusion to give the FleetBot an absolute heading. The Adafruit 4754 breakout supports I2C, SPI and UART and accepts a 3--5\,V supply. Its mounting orientation and magnetic calibration affect heading accuracy.
+\par\smallskip\noindent \href{https://www.electrokit.com/upload/product/41020/41020821/BNO080_085-Datasheet_v1.16.pdf}{BNO08X datasheet (PDF, rev. 1.16)} \enspace|\enspace \href{https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/pinouts}{Adafruit board pinout with images} \enspace|\enspace \href{https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/downloads}{Board schematic and dimensions}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:s2}{\textbf{SLAMTEC RPLIDAR S2 (S2M1-R)}}\par
+The S2 replaces the A1M8. It has a 360-degree scan, a rated range of 30\,m on reflective targets, up to 32,000 samples per second, a 5\,V supply and an IP65-rated scanner housing. The sensor measures approximately 77 $\times$ 77 $\times$ 38.85\,mm. The adapter is not covered by the scanner IP rating. The older datasheet shows a connector revision that may differ from the new scanner.
+\par\smallskip\noindent \href{https://cdn.robotshop.com/media/r/rpk/rb-rpk-20/pdf/rplidar-s2-360-laser-scanner-30-m-datasheet.pdf}{Supplier-hosted SLAMTEC datasheet (PDF, rev. 1.7)} \enspace|\enspace \href{https://cdn.robotshop.com/media/r/rpk/rb-rpk-20/pdf/rplidar-s2-360-laser-scanner-30-m-datasheet.pdf\#page=10}{Connector diagram (older revision, p. 10)} \enspace|\enspace \href{https://www.slamtec.com/en/s2/spec}{Current manufacturer specifications} \enspace|\enspace \href{https://www.slamtec.com/en/support}{Current datasheets and drawings}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:s2usb}{\textbf{RPLIDAR S2 USB/Serial Adapter}}\par
+The adapter provides the USB interface for the S2 scanner. It is model-specific and is used instead of the A1M8 adapter.
+\par\smallskip\noindent \href{https://www.robotshop.com/products/usb-adapter-board-for-rplidar-s2-laser-scanner}{Product details} \enspace|\enspace \href{https://www.slamtec.com/en/support}{S2 developer kit documentation}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:spare}{\textbf{LILYGO T-Beam Meshtastic Radio (Spare)}}\par
+The new T-Beam is the soldered OLED variant and will be kept as a spare for the existing Meshtastic radios. See the \hyperlink{mat:tbeam}{\textcolor{blue}{T-Beam specifications}} for the board details.
+\par\smallskip\noindent \href{https://lilygo.cc/products/t-beam-meshtastic?variant=45348463182005}{Product specifications} \enspace|\enspace \href{https://github.com/Xinyuan-LilyGO/LilyGo-LoRa-Series/blob/master/schematic/LilyGo_TBeam_V1.2.pdf}{V1.2 schematic (PDF)}
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:seals}{\textbf{Enclosure Material, Seals and Cable Glands}}\par
+The enclosure materials protect the electronics against heat, dust and moisture. We plan to use a lighter-colored enclosure and seals that allow the electronics to remain accessible for maintenance. Specific material and gland sizes will follow the enclosure design.
+\end{minipage}\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\raggedright
+\hypertarget{mat:newmounts}{\textbf{IMU and LiDAR Mounting Hardware}}\par
+The new sensor mounts keep the BNO085 and S2 in fixed positions. Their dimensions are based on the sensor drawings linked above.
+\end{minipage}\par
 
 \clearpage
 \chapter{Test Plan}
@@ -393,8 +648,7 @@ is not expected to move in rain or strong wind.
 \end{enumerate}
 In the current code, Cross stops and Options arms. Losing controller
 messages for about 0.5\,s commands a software stop, and the drive controller
-commands zero after about 0.5\,s without a valid motion command. There is no
-verified physical motor-power e-stop yet. The software stop can leave the
+commands zero after about 0.5\,s without a valid motion command. The software stop can leave the
 wheels coasting, and the inherited design relies on disconnecting the motor
 battery to remove motor power.
 
@@ -405,94 +659,6 @@ limitations.
 
 \clearpage
 \chapter{Debug/Troubleshooting suggestions}
-\clearpage
-\chapter{Datasheets}
-
-This list follows the hardware we found in the October 28, 2026 inventory,
-plus the two parts we plan to add (BNO085 and RPLIDAR S2). Where no
-manufacturer datasheet exists, the closest official document is linked.
-
-
-\begin{longtblr}[caption = {Component datasheets}]{
-    colspec = {Q[3.6cm] Q[0.8cm] Q[3.6cm] X},
-    hlines,
-    vlines,
-    row{1} = {font=\bfseries},
-    rowhead = 1,
-    cells = {font=\small},
-}
-Part & Qty & Role on the FleetBot & Datasheet \\
-NVIDIA Jetson Orin Nano Developer Kit & 1 &
-  Main computer running ROS 2 and Nav2 &
-  \href{https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/}{Developer kit user guide} \\
-SparkFun GPS-RTK2, u-blox ZED-F9P-02B & 1 &
-  Robot GPS &
-  \href{https://cdn.sparkfun.com/assets/f/8/d/6/d/ZED-F9P-02B_DataSheet_UBX-21023276.pdf}{ZED-F9P-02B data sheet} \\
-u-blox ANN-MB2-00 antenna & 1 &
-  Robot GPS antenna &
-  \href{https://incremental-content.u-blox.com/sites/default/files/documents/ANN-MB2_DataSheet_UBXDOC-963802114-12775.pdf}{ANN-MB2 data sheet} \\
-SparkFun u-blox NEO-M8P-2 & 1 &
-  RoboBeacon GPS &
-  \href{https://content.u-blox.com/sites/default/files/NEO-M8P_DataSheet_UBX-15016656.pdf}{NEO-M8P data sheet} \\
-u-blox ANN-MB-00 antenna & 1 &
-  RoboBeacon GPS antenna &
-  \href{https://www.mouser.com/datasheet/2/813/ANN-MB_DataSheet__UBX-18049862\_-1532371.pdf}{ANN-MB series data sheet}
-  (older 2018 ``Advance Information'' revision hosted by Mouser; check
-  u-blox for the current production revision) \\
-HC-12 433\,MHz radio & 2 &
-  Beacon-to-robot short-range link &
-  \href{https://rigpix.com/rfboards/huicheng_hc12_manual_v2.4.pdf}{HC-12 user manual v2.4}
-  (unofficial copy hosted on rigpix.com; the only maker listed is
-  hc01.com) \\
-LILYGO T-Beam AXP2101 V1.2 & 3 &
-  Meshtastic LoRa radios (ROBT, HOME, TOM) &
-  \href{https://github.com/Xinyuan-LilyGO/LilyGO-T-Beam}{LilyGO hardware repo}
-  (opens LilyGO's LoRa-Series repo, which has V1.2 AXP2101 examples and a
-  schematic folder; no single V1.2 datasheet confirmed) \\
-Adafruit BNO085 IMU (planned) & 1 &
-  Absolute heading for GPS localization &
-  \href{https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/downloads}{Adafruit BNO085 downloads (BNO08x datasheet)} \\
-SLAMTEC RPLIDAR S2 (planned) & 1 &
-  IP-rated LiDAR to replace the A1M8 &
-  \href{https://bucket-download.slamtec.com/4a5f962943b5140f97ae3b7fab7ed9bdf2adee11/SLAMTEC_rplidar_datasheet_S2_v2.0_en.pdf}{RPLIDAR S2 datasheet v2.0}
-  (IP65 is not stated in this datasheet; it is stated on
-  \href{https://www.slamtec.com/en/S2}{Slamtec's S2 product page}) \\
-SLAMTEC RPLIDAR A1M8 & 1 &
-  Current LiDAR &
-  \href{https://cdn.ozdisan.com/ETicaret_Dosya/650330_173222.pdf}{RPLIDAR A1M8 datasheet rev.\ 3.0}
-  (copy hosted by a distributor, Ozdisan; some values in it are marked
-  TBD) \\
-Arduino Nano (ATmega328P) & 1 &
-  Reads the ultrasonic sensors &
-  \href{https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf}{Arduino Nano user manual (A000005)} \\
-HC-SR04 ultrasonic sensor & 3 &
-  Short-range backup obstacle detection &
-  \href{https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf}{HC-SR04 datasheet (Elecfreaks)}
-  (our inventory says the sensor-board model is not confirmed, so this may
-  not match our exact boards) \\
-ODESC V4.2 motor controller & 4 &
-  Drives one motor each. Reports hardware 3.6.24 and firmware 0.5.6 &
-  \href{https://docs.odriverobotics.com/v/0.5.4/specifications.html}{ODrive v3.6 specifications}
-  (not an ODESC document; no ODESC manufacturer datasheet found. The ODrive
-  v3.6 24\,V version is specified for 12--24\,V input, and our motor pack
-  reaches 29.4\,V. See the Motor power review) \\
-STEPPERONLINE M82B200-24P-30S/G82-30S1 & 4 &
-  24\,V, 200\,W geared BLDC drive motors &
-  \href{https://www.stepperonline.co.uk/24v-200w-100rpm-geared-brushless-dc-motor-15-00nm-2124-17oz-in-30-1-planetary-gearbox-m82b200-24p-30s-g82-30s1.html}{Manufacturer product page}
-  (the full datasheet PDF is linked from this page) \\
-LM2596 buck converter board & 1 &
-  Steps the Jetson battery down to the Jetson's input &
-  \href{https://www.ti.com/lit/ds/symlink/lm2596.pdf}{TI LM2596 datasheet, rev.\ G}
-  (covers the LM2596 chip, not our unbranded board; the board's output
-  under load has not been measured) \\
-HOT PAXX 7S4P Li-ion pack & 1 &
-  Motor battery, 25.2\,V nominal, 20\,Ah &
-  No datasheet found; specs are from the label \\
-Zeee 3S 6000\,mAh LiPo & 1 &
-  Jetson battery &
-  No datasheet found; specs are from the label (not tested under load) \\
-\end{longtblr}
-
 \clearpage
 
 
