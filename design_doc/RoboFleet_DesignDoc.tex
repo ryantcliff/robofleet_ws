@@ -4,8 +4,8 @@
 \usepackage{booktabs}
 \usepackage{tabularray}
 \usepackage{enumitem}
-\usepackage{amssymb}  
-\usepackage{xurl}      
+\usepackage{amssymb}
+\usepackage{xurl}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{array}
@@ -27,12 +27,12 @@
 \clearpage
 
 \chapter{Executive Summary}
-This project is for our client Tom Izard, whose long term goal  is to showcase a fleet of robots (FleetBots) that can  autonomously follow a hand held beacon (the RoboBeacon), avoid obstacles along the way and withstand the harsh and unpredictable weather at Burning Man. 
+This project is for our client Tom Izard, whose long term goal  is to showcase a fleet of robots (FleetBots) that can  autonomously follow a hand held beacon (the RoboBeacon), avoid obstacles along the way and withstand the harsh and unpredictable weather at Burning Man.
 
-\smallskip 
+\smallskip
 
 The RoboFleet team of 2026-2027 inherited the FleetBot from the RoboFlock team of 2025-2026, who redesigned the original Dust Runners robot from 2024-2025. We will continue to develop with the existing FleetBot. Our goal this year is to get the main FleetBot to follow the RoboBeacon autonomously, stop about 1.5-3m short of the person holding it, and avoid obstacles while doing it. We will also modify the FleetBot enclosure as needed to hold up against harsh weather conditions.
-Right now the FleetBot is remotely controlled by a PS4 DualShock  Controller and obstacle avoidance is in its early stages. The FleetBot is able to communicate with the RoboBeacon via the HC-12 radio link for short ranges and Lora over the networking platform Meshtastic for longer ranges. The FleetBot and Beacon are also able to use their GPS positions to show up on a map but positions are not yet precise. 
+Right now the FleetBot is remotely controlled by a PS4 DualShock  Controller and obstacle avoidance is in its early stages. The FleetBot is able to communicate with the RoboBeacon via the HC-12 radio link for short ranges and Lora over the networking platform Meshtastic for longer ranges. The FleetBot and Beacon are also able to use their GPS positions to show up on a map but positions are not yet precise.
 
 \smallskip
 
@@ -45,10 +45,10 @@ To achieve this years requirements , we will be adding a BNO085 IMU so the robot
 \begin{table}[ht]
     \centering
     \begin{tblr}{
-        colspec = {l c r}, 
-        hlines,            
-        vlines,           
-        row{1} = {c,font=\bfseries}, 
+        colspec = {l c r},
+        hlines,
+        vlines,
+        row{1} = {c,font=\bfseries},
     }
         \centering Member & Affiliation & Contact \\
         Ryan Antcliff & CSE, University at Buffalo & ryanantc@buffalo.edu \\
@@ -58,22 +58,22 @@ To achieve this years requirements , we will be adding a BNO085 IMU so the robot
         Gaius-Richard Chider Obimba & CSE, University at Buffalo & gaiusric@buffalo.edu \\
         Jesse Maldonado Ramos & CSE, University at Buffalo & jessemal@buffalo.edu \\
     \end{tblr}
-    
+
 \end{table}
 
 \section{Client Information}
 \begin{table}[ht]
 
     \begin{tblr}{
-        colspec = {l c r}, 
-        hlines,            
-        vlines,           
-        row{1} = {c,font=\bfseries}, 
+        colspec = {l c r},
+        hlines,
+        vlines,
+        row{1} = {c,font=\bfseries},
     }
         Client & Affiliation & Contact \\
-        Tom Izard & EE, University at Buffalo &tizard2@yahoo.com 
+        Tom Izard & EE, University at Buffalo &tizard2@yahoo.com
     \end{tblr}
-    
+
 \end{table}
 
 \clearpage
@@ -84,6 +84,129 @@ To achieve this years requirements , we will be adding a BNO085 IMU so the robot
 \chapter{Enclosure}
 \clearpage
 \chapter{Materials}
+
+Since we are working with the FleetBot inherited from the 2025--2026
+RoboFlock team, we already have most of the parts needed for this year's
+design. We plan to keep the existing chassis, drive system, main computer
+and GPS hardware where possible. The main changes are adding an IMU,
+replacing the LiDAR and adding another Meshtastic radio for redundancy.
+
+\section{Existing Parts}
+
+The following parts are based on our hardware inventory
+and the previous team's documentation [5].
+\begin{longtblr}[caption = {Existing FleetBot and RoboBeacon electronics}]{
+    colspec = {Q[5.0cm] Q[0.8cm,c] X},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    column{2} = {halign=c},
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+}
+Part & Qty & Use \\
+NVIDIA Jetson Orin Nano Developer Kit & 1 & Runs ROS 2, localization and Nav2 \\
+Arduino Nano (ATmega328P) & 1 & Sends ultrasonic sensor data to the Jetson \\
+SLAMTEC RPLIDAR A1M8 & 1 & Current LiDAR, to be replaced by the S2 \\
+HC-SR04 ultrasonic sensors & 3 & Short-range obstacle detection (board model not confirmed) \\
+SparkFun GPS-RTK2 (u-blox ZED-F9P-02B) & 1 & FleetBot GPS receiver \\
+u-blox ANN-MB2-00-00 antenna & 1 & FleetBot GPS antenna \\
+SparkFun u-blox NEO-M8P-2-12 & 1 & RoboBeacon GPS receiver \\
+u-blox ANN-MB-00-00 antenna & 1 & RoboBeacon GPS antenna \\
+HC-12 433\,MHz radio & 2 & Short-range serial communication between the FleetBot and RoboBeacon \\
+LILYGO T-Beam AXP2101 V1.2 & 3 & Existing Meshtastic radios (ROBOT, HOME and TOM) \\
+Sabrent HB-UMLS four-port USB hub & 1 & USB connections for the Arduino and other peripherals \\
+Four-port USB hub (unmarked) & 1 & USB connections for the four motor controllers \\
+Microsoft Surface Go 2 & 1 & GPS visualization and testing (final role not decided) \\
+\end{longtblr}
+
+\begin{longtblr}[caption = {Existing drive system and power components}]{
+    colspec = {Q[5.0cm] Q[0.8cm,c] X},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    column{2} = {halign=c},
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+}
+Part & Qty & Use \\
+STEPPERONLINE M82B200-24P-30S/G82-30S1 & 4 & 24\,V, 200\,W geared brushless DC motors, one per wheel \\
+ODESC V4.2 motor controller & 4 & Controls each motor (voltage rating under review) \\
+2\,\(\Omega\), 50\,W braking resistor & 4 & Dissipates braking energy (thermal suitability not checked) \\
+HOT PAXX 7S4P Li-ion battery & 1 & Motor power supply (25.2\,V nominal, 20\,Ah) \\
+Zeee 3S LiPo battery & 1 & Jetson power supply (11.1\,V nominal, 6000\,mAh) \\
+LM2596 DC-DC buck converter & 1 & Steps down the Jetson battery voltage \\
+Fuse block & 2 & Separate motor and Jetson power distribution \\
+20\,A fuse & 4 & One fuse for each motor controller \\
+5\,A fuse & 1 & Jetson power circuit \\
+Pneumatic tires with metal rims (4.10/3.50-4) & 4 & Existing wheels, approximately 10 inches in outside diameter \\
+\end{longtblr}
+
+We will also keep the PS4 DualShock controller for manual control.
+The RoboBeacon uses a portable power source [5], but we still need
+to confirm the battery specifications.
+
+\section{Mechanical Parts}
+
+We are keeping the chassis and drive system from last year's design [5].
+Most of the mechanical changes this year will be to the enclosure. We plan
+to use a lighter color to reduce heat buildup and better protect the
+electronics and connections from dust and moisture.
+
+The quantities below are from the previous team's design and were checked against the current fleetbot.
+
+\begin{longtblr}[caption = {Inherited mechanical design and hardware}]{
+    colspec = {X Q[1.0cm,c] X},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    column{2} = {halign=c},
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+}
+Part & Qty & Use \\
+4080 aluminum T-slot extrusion & 2 & Side rails for the drive system \\
+Main chassis frame & 1 & Supports the body and suspension \\
+Printed motor brackets & 4 & Mount the motors to the side rails \\
+Motor shaft couplings & 4 & Transfer torque from the motors to the wheels \\
+Wheel drive adapters & 4 & Connect the couplings to the wheel hubs \\
+Rocker body brackets and pivot hubs & 2 each & Suspension mounting and side pivots \\
+Hollow pivot rods and solid through-shaft & 2 + 1 & Suspension pivot assembly \\
+Rocker differential arm & 1 & Links the left and right suspension assemblies \\
+Pushrod assemblies & 2 & Connect the rocker arm to the suspension brackets \\
+Ball-joint rod ends & 4 & Two ends per pushrod \\
+Hull, electronics tray and battery compartment & TBD & Housing and mounting for the electronics and batteries \\
+Sensor mounts and GPS antenna mount & TBD & Hold sensors in their required positions \\
+Bearings, screws, T-nuts, threaded inserts and other fasteners & TBD & Assembly hardware (sizes and quantities TBD) \\
+\end{longtblr}
+
+\section{New Parts}
+
+The following parts are needed to improve the FleetBot's navigation,
+obstacle detection and communication.
+
+\begin{longtblr}[caption = {New parts for the FleetBot}]{
+    colspec = {Q[5.0cm] Q[0.8cm,c] X},
+    hlines,
+    vlines,
+    cells = {font=\small, halign=l},
+    column{2} = {halign=c},
+    row{1} = {font=\bfseries},
+    rowhead = 1,
+}
+Part & Qty & Use \\
+\href{https://www.adafruit.com/product/4754}{Adafruit BNO085 Absolute Orientation IMU} & 1 &
+  Gives the FleetBot an absolute heading for GPS navigation \\
+\href{https://www.robotshop.com/products/rplidar-s2-360-laser-scanner-30-m}
+{SLAMTEC RPLIDAR S2 (30\,m)} & 1 &
+Replaces the A1M8 for obstacle detection and better weather resistance \\
+\href{https://www.robotshop.com/products/usb-adapter-board-for-rplidar-s2-laser-scanner}
+{RPLIDAR S2 USB/Serial Adapter} & 1 &
+Connects the S2 to the Jetson over USB \\
+\href{https://lilygo.cc/products/t-beam-meshtastic?variant=45348463182005}{LILYGO T-Beam Meshtastic Radio (soldered OLED)} & 1 &
+  Additional Meshtastic radio to keep as a spare \\
+\end{longtblr}
+
 \clearpage
 \chapter{Build Instructions}
 \clearpage
@@ -313,7 +436,7 @@ SparkFun u-blox NEO-M8P-2 & 1 &
   \href{https://content.u-blox.com/sites/default/files/NEO-M8P_DataSheet_UBX-15016656.pdf}{NEO-M8P data sheet} \\
 u-blox ANN-MB-00 antenna & 1 &
   RoboBeacon GPS antenna &
-  \href{https://www.mouser.com/datasheet/2/813/ANN-MB_DataSheet__UBX-18049862_-1532371.pdf}{ANN-MB series data sheet}
+  \href{https://www.mouser.com/datasheet/2/813/ANN-MB_DataSheet__UBX-18049862\_-1532371.pdf}{ANN-MB series data sheet}
   (older 2018 ``Advance Information'' revision hosted by Mouser; check
   u-blox for the current production revision) \\
 HC-12 433\,MHz radio & 2 &
@@ -376,7 +499,7 @@ Zeee 3S 6000\,mAh LiPo & 1 &
 \chapter{References}
 
 \begin{longtblr}[caption = {References}]{
-    colspec = {Q[0.8cm] X Q[5cm]},
+    colspec = {Q[0.8cm] X},
     hlines,
     vlines,
     cells = {font=\small, halign=l},
@@ -396,6 +519,8 @@ Zeee 3S 6000\,mAh LiPo & 1 &
 {[4]} & RoboFleet team,
   \href{https://robofleet.readthedocs.io/en/latest/concepts/navigation.html}{Navigation
   \& Localization}, RoboFleet Read the Docs site, 2026--2027 \\
+{[5]} & RoboFlock team, \textit{RoboFlock Documentation}, Version 1.1,
+  Spring 2026. Hardware Components and Construction, pp. 42--75. \\
 \end{longtblr}
 
 \clearpage
