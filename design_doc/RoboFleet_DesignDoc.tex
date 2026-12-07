@@ -684,10 +684,49 @@ ros2 launch bring_up bringup.launch.py follow:=true slam:=false
 \end{longtable}
 \endgroup
 
+\textbf{4. Drive with the PS4 controller.} The motors start stopped. Press
+\textbf{Options} to arm them. Nothing moves unless \textbf{R1} is held.
+
+\begingroup\small
+\begin{longtable}{|L{3.6cm}|L{\dimexpr\linewidth-3.6cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\caption{PS4 controller buttons}\label{tab:ps4}\\
+\hline
+\textbf{Button} & \textbf{What it does} \\
+\hline
+\endfirsthead
+\caption[]{PS4 controller buttons (continued)}\\
+\hline
+\textbf{Button} & \textbf{What it does} \\
+\hline
+\endhead
+Options & Arms the motors (releases the software e-stop) \\
+\hline
+Cross & Stops the motors (engages the software e-stop) \\
+\hline
+R1 (hold) & Dead-man switch. Releasing it stops the robot \\
+\hline
+R2 / L2 & Drive forward / backward at the set speed (0.5\,m/s at start) \\
+\hline
+Right stick, left/right & Turn \\
+\hline
+D-pad up / down & Raise / lower the driving speed in 0.5\,m/s steps
+  (0.5--1.0\,m/s) \\
+\hline
+D-pad right / left & Raise / lower the turning speed in 0.5\,rad/s steps
+  (0.5--2.0\,rad/s) \\
+\hline
+\end{longtable}
+\endgroup
+
+If the controller stops sending for more than 0.5\,s (for example it
+disconnects), \cmd{e\_stop} stops the motors, and Options must be pressed
+again. Cross idles the motors and they coast; it does not cut motor power.
+
 A successful build does not show that the GPS heading, the transforms, the
 motor safety or the sensor mounting are correct on the real robot. Follow the
 Test Plan before driving it.
 
+\clearpage
 \section{What the Code Controls}
 
 The code reads the sensors (LiDAR, GPS, IMU and ultrasonic sensors), decides
