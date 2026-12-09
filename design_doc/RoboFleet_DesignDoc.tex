@@ -29,16 +29,16 @@
 \clearpage
 
 \chapter{Executive Summary}
-This project is for our client Tom Izard, whose long term goal  is to showcase a fleet of robots (FleetBots) that can  autonomously follow a hand held beacon (the RoboBeacon), avoid obstacles along the way and withstand the harsh and unpredictable weather at Burning Man.
+This project is for our client Tom Izard, whose long-term goal is to showcase a fleet of robots (FleetBots) that can autonomously follow a handheld beacon (the RoboBeacon), avoid obstacles along the way, and withstand the harsh and unpredictable weather at Burning Man.
 
 \smallskip
 
-The RoboFleet team of 2026-2027 inherited the FleetBot from the RoboFlock team of 2025-2026, who redesigned the original Dust Runners robot from 2024-2025. We will continue to develop with the existing FleetBot. Our goal this year is to get the main FleetBot to follow the RoboBeacon autonomously, stop about 1.5-3m short of the person holding it, and avoid obstacles while doing it. We will also modify the FleetBot enclosure as needed to hold up against harsh weather conditions.
-Right now the FleetBot is remotely controlled by a PS4 DualShock  Controller and obstacle avoidance is in its early stages. The FleetBot is able to communicate with the RoboBeacon via the HC-12 radio link for short ranges and Lora over the networking platform Meshtastic for longer ranges. The FleetBot and Beacon are also able to use their GPS positions to show up on a map but positions are not yet precise.
+The RoboFleet team of 2026-2027 inherited the FleetBot from the RoboFlock team of 2025-2026, who redesigned the original Dust Runners robot from 2024-2025. We will continue to develop with the existing FleetBot. Our goal this year is to get the main FleetBot to follow the RoboBeacon autonomously, stop about 1.5--3\,m short of the person holding it, and avoid obstacles while doing it. We will also modify the FleetBot enclosure as needed to hold up against harsh weather conditions.
+Right now the FleetBot is remotely controlled by a PS4 DualShock controller and obstacle avoidance is in its early stages. The FleetBot is able to communicate with the RoboBeacon via the HC-12 radio link for short ranges and LoRa over the networking platform Meshtastic for longer ranges. The FleetBot and Beacon are also able to use their GPS positions to show up on a map but positions are not yet precise.
 
 \smallskip
 
-To achieve this years requirements , we will be adding a BNO085 IMU so the robot knows its absolute heading, upgrading to an RPLIDAR S2 for better weather resistance, adding an e-stop, and sealing critical electronics and connections. This document covers the design of those changes, including schematics, the enclosure, bill of materials, and the test plan. The code is on GitHub at \url{github.com/ryantcliff/robofleet_ws}, and setup instructions are on the RoboFleet Read the Docs site at \url{robofleet.readthedocs.io}.
+To meet this year's requirements, we will add a BNO085 IMU so the robot knows its absolute heading, upgrade to an RPLIDAR S2 for better weather resistance, add an e-stop, and modify the enclosure for heat and dust with a lighter-colored hull and a gasket-sealed hull top. This document covers the design of those changes, including the schematics, enclosure, materials, build instructions, code guidelines, standards, test plan and troubleshooting. The code is on GitHub at \url{github.com/ryantcliff/robofleet_ws}, and setup instructions are on the RoboFleet Read the Docs site at \url{robofleet.readthedocs.io}.
 \clearpage
 
 \chapter{Information}
@@ -114,6 +114,44 @@ To achieve this years requirements , we will be adding a BNO085 IMU so the robot
 
 \clearpage
 \chapter{Build Schematic}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{FleetBot_model_front.png}
+  \caption{FleetBot 3D model, front view   }
+  \label{fig:model-front}
+\end{figure}
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{FleetBot_model_front_left.png}
+  \caption{FleetBot 3D model, front-left view   }
+  \label{fig:model-front-left}
+\end{figure}
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{FleetBot_model_front_right.png}
+  \caption{FleetBot 3D model, front-right view   }
+  \label{fig:model-front-right}
+\end{figure}
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{FleetBot_model_side.png}
+  \caption{FleetBot 3D model, side view   }
+  \label{fig:model-side}
+\end{figure}
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{FleetBot_model_top.png}
+  \caption{FleetBot 3D model, top view   }
+  \label{fig:model-top}
+\end{figure}
 \clearpage
 \chapter{Enclosure}
 The inherited FleetBot design consists of three separate enclosures: a lower battery compartment located beneath the chassis, a main hull positioned above the chassis, and a removable, latching hull top that houses the LiDAR and GPS modules. Separating the battery compartment from the main hull provides a degree of electrical isolation between the high-current battery system and the lower-voltage control electronics, including the logic circuitry and motor drivers. Additionally, the modular enclosure design provides convenient access to internal components, simplifying testing, maintenance, and troubleshooting.
@@ -1159,16 +1197,19 @@ New and changed code follows the standard ROS~2 style checks, which
 \clearpage
 \chapter{Standards/Code Adherance}
 
+This chapter lists the standards that apply to the FleetBot. Numbers in
+brackets refer to the References chapter.
+
 \begingroup\small
 \begin{longtable}{|L{2.9cm}|L{2.9cm}|L{\dimexpr\linewidth-7.1cm-8\tabcolsep-5\arrayrulewidth\relax}|L{1.3cm}|}
-\caption{Confirmed standards}\\
+\caption{Standards that apply to the FleetBot}\\
 \hline
-\textbf{Standard} & \textbf{What it covers} & \textbf{How the FleetBot follows it} & \textbf{Source} \\
+\textbf{Standard} & \textbf{What it covers} & \textbf{How it applies to the FleetBot} & \textbf{Source} \\
 \hline
 \endfirsthead
-\caption[]{Confirmed standards (continued)}\\
+\caption[]{Standards that apply to the FleetBot (continued)}\\
 \hline
-\textbf{Standard} & \textbf{What it covers} & \textbf{How the FleetBot follows it} & \textbf{Source} \\
+\textbf{Standard} & \textbf{What it covers} & \textbf{How it applies to the FleetBot} & \textbf{Source} \\
 \hline
 \endhead
 NMEA 0183 & Text format that GPS receivers output &
@@ -1186,6 +1227,48 @@ Burning Man speed limit & Maximum driving speed in Black Rock City (5\,mph) &
   Nav2's target speed and its velocity smoother limit are both set to
   1.2\,m/s (about 2.7\,mph). This is a configured limit, not a measured
   speed & [2], [3], [4] \\
+\hline
+47 CFR 15.231 (FCC) & Low-power radios above 70\,MHz, including the HC-12 at 433\,MHz &
+  The FleetBot uses the HC-12 for the beacon link. The rule is written for
+  short, occasional transmissions such as remote controls and alarms, and it
+  does not allow continuous transmissions. The beacon sends a GGA position
+  5 times a second while it is on & [6], [12] \\
+\hline
+47 CFR 15.247 (FCC) & Digital radios in 902--928\,MHz, including the Meshtastic T-Beams &
+  Requires a 6\,dB bandwidth of at least 500\,kHz and allows up to 1\,W. Our
+  nodes use the default LONG\_FAST preset, which uses 250\,kHz, so ROBT, HOME
+  and TOM need to move to a 500\,kHz preset together & [7], [12] \\
+\hline
+IEC 60529 (IP code) & How well an enclosure keeps out dust and water &
+  The RPLIDAR S2 that replaces the A1M8 is rated IP65 (dust-tight and
+  protected against low-pressure water jets). The robot as a whole does not
+  carry an IP rating (constraint C-7) & [10], [13], [14] \\
+\hline
+ISO 13850 and IEC 60204-1 & Emergency stop buttons &
+  The standard calls for an emergency stop button that is red on a yellow
+  background, easy to see and quick to reach. It applies to the physical
+  e-stop being added this year. Until it is installed, motor power is cut by
+  unplugging the XT90 & [11], [14], [15] \\
+\hline
+REP 103 & ROS units and coordinate directions &
+  ROS uses SI units, right-handed frames with x forward, y left and z up, and
+  east-north-up for geographic frames. The mounted IMU axes and ENU yaw are
+  checked before GPS follow mode (Test Plan, T-5) & [8], [4] \\
+\hline
+REP 145 & IMU driver topics &
+  IMU drivers publish \cmd{imu/data} with an orientation estimate. Our BNO085
+  driver publishes \cmd{/imu/data} in the base\_link frame & [9], [3] \\
+\hline
+Python style (flake8 and pep257) & Code formatting and docstrings &
+  The \cmd{bring\_up}, \cmd{lidar\_test} and \cmd{urdf\_description}
+  packages include flake8 and pep257 tests, which \cmd{colcon test} runs (see
+  Code Guidelines) & [3] \\
+\hline
+Wiring convention (inherited from RoboFlock) & Wire gauge and color &
+  The inherited convention uses 12\,AWG for battery and bus bar wires,
+  18\,AWG for motors and controllers, 22\,AWG for signal lines, and a fixed
+  color code. The motor battery cable is 10\,AWG, red on positive and black
+  on negative & [5], [15] \\
 \hline
 \end{longtable}
 \endgroup
@@ -1484,6 +1567,31 @@ Joystick and motor software already running after boot &
   \& Localization}, RoboFleet Read the Docs site, 2026--2027 \\
 {[5]} & RoboFlock team, \textit{RoboFlock Documentation}, Version 1.1,
   Spring 2026. Hardware Components and Construction, pp. 42--75. \\
+{[6]} & \href{https://www.law.cornell.edu/cfr/text/47/15.231}{47 CFR 15.231,
+  Periodic operation in the band 40.66--40.70\,MHz and above 70\,MHz}, Cornell
+  Legal Information Institute \\
+{[7]} & \href{https://www.law.cornell.edu/cfr/text/47/15.247}{47 CFR 15.247,
+  Operation within the bands 902--928\,MHz, 2400--2483.5\,MHz, and
+  5725--5850\,MHz}, Cornell Legal Information Institute \\
+{[8]} & \href{https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0103.rst}{REP 103:
+  Standard Units of Measure and Coordinate Conventions}, ROS Enhancement
+  Proposals \\
+{[9]} & \href{https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0145.rst}{REP 145:
+  Conventions for IMU Sensor Drivers}, ROS Enhancement Proposals \\
+{[10]} & \href{https://www.newark.com/es/applications-harsh-environments-ingress-protection-ip-ratings}{Ingress
+  Protection (IP) Ratings}, Newark \\
+{[11]} & \href{https://www.pilz.com/en-US/support/faq/standards/articles/180023}{What
+  colour must an area stop pushbutton be?}, Pilz \\
+{[12]} & RoboFleet team,
+  \href{https://robofleet.readthedocs.io/en/latest/project/burning_man.html}{Burning
+  Man}, RoboFleet Read the Docs site, 2026--2027 \\
+{[13]} & \href{https://www.slamtec.com/en/S2}{RPLIDAR S2}, SLAMTEC product
+  page \\
+{[14]} & RoboFleet team, \textit{RoboFleet Requirements, Draft 3 (Revised)},
+  University at Buffalo, 2026 \\
+{[15]} & RoboFleet team,
+  \href{https://robofleet.readthedocs.io/en/latest/project/hardware_inventory.html}{FleetBot
+  Hardware Inventory}, RoboFleet Read the Docs site, 2026--2027 \\
 \end{longtblr}
 
 \clearpage
